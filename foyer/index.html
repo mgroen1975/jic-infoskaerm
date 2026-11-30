@@ -79,7 +79,7 @@ function parts(){const v={};new Intl.DateTimeFormat('en-GB',{timeZone:TZ,day:'2-
 function isToday(s){const m=String(s).match(/(\d{1,2})[-./](\d{1,2})[-./](\d{4})/),p=parts();return !!m&&+m[1]===p.day&&+m[2]===p.month&&+m[3]===p.year;}
 function time(s){const m=String(s).match(/(\d{1,2}[:.]\d{2})\s*(?:-|–|—|til)\s*(\d{1,2}[:.]\d{2})/i);return m?m[1].replace('.',':')+'–'+m[2].replace('.',':'):((String(s).match(/\d{1,2}[:.]\d{2}/)||[])[0]||'').replace('.',':');}
 function currentMinutes(){const p={};new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>p[x.type]=Number(x.value));return p.hour*60+p.minute;}
-function endMinutes(range){const m=String(range).match(/\\d{1,2}:\\d{2}–(\\d{1,2}):(\\d{2})/);return m?Number(m[1])*60+Number(m[2]):null;}
+function endMinutes(range){const m=String(range).match(/\d{1,2}:\d{2}–(\d{1,2}):(\d{2})/);return m?Number(m[1])*60+Number(m[2]):null;}
 function mapping(table){const map={};table.querySelectorAll('tr').forEach(tr=>{if(Object.keys(map).length)return;[...tr.querySelectorAll('th')].forEach((th,i)=>{const n=norm(th.textContent).toLowerCase();if(n.includes('tid'))map.time=i;if(n.includes('titel'))map.title=i;if(n.includes('ressource'))map.resource=i;});});return map;}
 function read(){
 const tables=document.querySelectorAll('#source table');if(!tables.length)return null;
