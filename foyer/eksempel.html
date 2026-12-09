@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="1800">
+<title>Jetsmark Idrætscenter · Foyer · Eksempelvisning</title>
+<style>
+:root{--navy:#6F2911;--blue:#8D3717;--line:#eddbd4;--ink:#45251b;--muted:#806b64}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Inter,Arial,Helvetica,sans-serif;color:var(--ink);background:#f8f1ed}
+#stage{width:100%;height:100%;display:flex;flex-direction:column;padding:2.2vh 2.5vw 1.4vh;gap:1.4vh}
+header{display:flex;align-items:center;justify-content:space-between;gap:3vw;background:#fff;border-radius:1vw;padding:1.6vh 2.2vw;box-shadow:0 8px 35px #6f29110c;min-height:12vh}
+.brand{display:flex;align-items:center;gap:1.1vw}.mark{height:4.4vw;width:4.4vw;max-height:96px;max-width:96px;border-radius:1vw;background:linear-gradient(145deg,#C87959,#8D3717);color:#fff;display:grid;place-items:center;font-weight:900;font-size:clamp(30px,2.65vw,100px);letter-spacing:-.22em;padding-right:.25em}
+.brand-title{font-size:clamp(22px,2.25vw,92px);font-weight:850;letter-spacing:-.035em;line-height:1}.brand-sub{font-size:clamp(11px,.86vw,32px);letter-spacing:.21em;color:#8e756a;font-weight:750;margin-top:.7vh}
+.datebox{text-align:right;display:flex;align-items:center;gap:1.8vw}.date-details{text-align:right}.clock{font-size:clamp(30px,3vw,116px);font-weight:850;letter-spacing:-.055em;font-variant-numeric:tabular-nums;color:#6F2911;line-height:1}.weekday{font-weight:850;font-size:clamp(24px,2vw,80px);text-transform:capitalize}.date{font-size:clamp(16px,1.15vw,44px);color:var(--muted);margin-top:.5vh}
+main{display:flex;flex-direction:column;flex:1;min-height:0;background:#fff;border-radius:1vw;overflow:hidden;box-shadow:0 8px 35px #6f291110}
+.heading{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(95deg,#6F2911,#8D3717);color:#fff;padding:1.4vh 2.1vw;min-height:8vh}
+.heading h1{font-size:clamp(25px,2.15vw,80px);margin:0;font-weight:800;letter-spacing:-.025em}.live{font-size:clamp(12px,.85vw,34px);font-weight:750;letter-spacing:.11em;opacity:.9}.live:before{content:"";display:inline-block;width:.65em;height:.65em;background:#f3ce95;border-radius:50%;margin-right:.7em}
+.colheads{display:grid;grid-template-columns:18% 57% 25%;padding:1.1vh 2vw;background:#f2dfd6;color:#795343;font-size:clamp(14px,1vw,42px);font-weight:800;text-transform:uppercase;letter-spacing:.09em}
+#list{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-rows:repeat(var(--rows,1),minmax(0,1fr))}
+.booking{display:grid;grid-template-columns:18% 57% 25%;align-items:center;min-height:0;height:100%;padding:0 2vw;border-bottom:1px solid var(--line);gap:0;overflow:hidden}
+.booking:nth-child(even){background:#fbf6f3}.booking:last-child{border:0}
+.time{display:flex;align-items:center;height:100%;line-height:1.1;font-size:clamp(20px,1.75vw,70px);font-weight:850;color:#8D3717;white-space:nowrap;letter-spacing:-.025em}
+.activity{align-self:center;line-height:1.1;font-size:clamp(18px,1.5vw,60px);font-weight:750;line-height:1.18;padding-right:1.4vw;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.resources{display:flex;align-items:center;align-self:center;gap:.4vw;flex-wrap:wrap;padding-left:.8vw}.resource{font-size:clamp(13px,1.03vw,42px);font-weight:750;background:#f4e5dd;color:#6F2911;padding:.55vh .65vw;border-radius:.35vw;line-height:1.15}
+.empty{display:grid;place-items:center;flex:1;color:#806b64;font-size:clamp(18px,1.7vw,64px);padding:2vw;text-align:center}
+#list.dense .booking{min-height:0}#list.dense .time{font-size:clamp(15px,1.36vw,55px)}#list.dense .activity{font-size:clamp(14px,1.14vw,48px)}#list.dense .resource{font-size:clamp(11px,.83vw,34px)}
+footer{height:5vh;display:flex;align-items:center;justify-content:space-between;padding:0 .8vw;color:#8b6d60;font-size:clamp(14px,1vw,40px);font-weight:700}
+footer .website{font-weight:900;color:#8D3717;font-size:clamp(18px,1.3vw,52px);letter-spacing:.02em}
+#source{position:absolute;left:-99999px;top:0;opacity:0;pointer-events:none}
+@media(max-aspect-ratio:1/1){header{min-height:10vh}.colheads,.booking{grid-template-columns:25% 48% 27%}.heading{min-height:7vh}}
+.official-logo{height:6.7vh;max-height:150px;width:auto;max-width:14vw;object-fit:contain;flex-shrink:0}.brand{gap:1.5vw}.heading-left{display:flex;align-items:center;gap:1.2vw;min-width:0}.heading-left .official-logo{height:5.8vh;max-height:115px;max-width:13vw;object-fit:contain;filter:brightness(0) invert(1)}.booking .time,.booking .activity,.booking .resources{min-height:0}.booking .resource{white-space:nowrap;padding:.35vh .65vw}.booking .resources{overflow:hidden}.booking .activity{overflow:hidden;line-height:1.12}#list.very-dense .time{font-size:clamp(13px,1.07vw,42px)}#list.very-dense .activity{font-size:clamp(12px,.9vw,38px)}#list.very-dense .resource{font-size:clamp(10px,.7vw,29px);padding:.2vh .35vw}
+/* Foyer: center every item in its row, both vertically and horizontally. */
+.colheads{align-items:center;text-align:left}
+.colheads>span{display:flex;align-items:center;justify-content:flex-start;text-align:left}
+.booking{align-items:stretch}
+.booking>.time,.booking>.activity,.booking>.resources{
+  height:100%;min-height:0;min-width:0;
+  display:flex;align-items:center;justify-content:flex-start;
+  text-align:left;align-self:stretch;box-sizing:border-box;
+  margin:0;padding-top:0;padding-bottom:0;
+}
+.booking>.activity{
+  -webkit-line-clamp:unset;-webkit-box-orient:initial;
+  overflow:hidden;line-height:1.1;padding-left:.6vw;padding-right:.6vw;
+}
+.booking>.resources{padding-left:.6vw;padding-right:.6vw;align-content:center;gap:.3vw}
+.booking>.time{line-height:1.1}
+.booking .resource{display:inline-flex;align-items:center;justify-content:flex-start;line-height:1.15;max-height:100%}
+</style>
+</head>
+<body>
+<div id="stage">
+<header>
+  <div class="brand"><div><div class="brand-title">JETSMARK IDRÆTSCENTER</div><div class="brand-sub">BEVÆGELSE · FÆLLESSKAB · OPLEVELSER</div></div></div>
+  <div class="datebox"><div class="date-details"><div id="weekday" class="weekday"></div><div id="date" class="date"></div></div><div id="clock" class="clock" aria-label="Aktuelt klokkeslæt"></div></div>
+</header>
+<main>
+  <div class="heading"><div class="heading-left"><img class="official-logo" src="data:image/png;base64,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" alt="Jetsmark Idrætscenter logo"><h1 id="preview-heading">Aktiviteter – eksempelvisning</h1></div><div class="live">CONVENTUS · FORHÅNDSVISNING</div></div>
+  <div class="colheads"><span>Tidspunkt</span><span>Aktivitet</span><span>Lokale / område</span></div>
+  <div id="list"><div class="empty">Henter dagens aktiviteter fra Conventus …</div></div>
+</main>
+<footer><span>Velkommen til Jetsmark Idrætscenter</span><span class="website">www.jic.dk</span></footer>
+</div>
+<div id="source" aria-hidden="true">
+<script src="https://www.conventus.dk/dataudv/www/booking_v2_liste.php?forening=2944&vis=14&ressourcer=5394;5395;41893;41892;41895;41896;43929;43931;26597;40665;5396;22230;47117&kategorier=&kun_egne=false&skyggebookinger=false&gruppeAfd=&layout=relativ&columns=skygge;dato;tid;titel;info;kategori;ressource;book&heads=day"></script>
+</div>
+<script>
+(function(){
+const TZ='Europe/Copenhagen', list=document.getElementById('list');
+const clockFormatter=new Intl.DateTimeFormat('da-DK',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function updateClock(){document.getElementById('clock').textContent=clockFormatter.format(new Date());}
+updateClock();setInterval(updateClock,1000);
+const params=new URLSearchParams(location.search);
+const day=params.get('dag')==='torsdag'?'torsdag':'mandag';
+const desiredWeekday=day==='torsdag'?4:1;
+const names=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+const todayShort=new Intl.DateTimeFormat('en-US',{timeZone:TZ,weekday:'long'}).format(new Date()).toLowerCase();
+const offset=(desiredWeekday-names.indexOf(todayShort)+7)%7;
+const selected=new Date(Date.now()+offset*86400000);
+const fmt=new Intl.DateTimeFormat('da-DK',{timeZone:TZ,weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(selected);
+document.getElementById('preview-heading').textContent='Aktiviteter '+fmt;
+
+document.getElementById('weekday').textContent=fmt.split(' ')[0];
+document.getElementById('date').textContent=fmt.slice(fmt.indexOf(' ')+1);
+function norm(s){return String(s||'').replace(/\s+/g,' ').trim();}
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function parts(){const v={};new Intl.DateTimeFormat('en-GB',{timeZone:TZ,day:'2-digit',month:'2-digit',year:'numeric'}).formatToParts(selected).forEach(x=>v[x.type]=Number(x.value)||x.value);return v;}
+function isToday(s){const m=String(s).match(/(\d{1,2})[-./](\d{1,2})[-./](\d{4})/),p=parts();return !!m&&+m[1]===p.day&&+m[2]===p.month&&+m[3]===p.year;}
+function time(s){const m=String(s).match(/(\d{1,2}[:.]\d{2})\s*(?:-|–|—|til)\s*(\d{1,2}[:.]\d{2})/i);return m?m[1].replace('.',':')+'–'+m[2].replace('.',':'):((String(s).match(/\d{1,2}[:.]\d{2}/)||[])[0]||'').replace('.',':');}
+function currentMinutes(){const p={};new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>p[x.type]=Number(x.value));return p.hour*60+p.minute;}
+function endMinutes(range){const m=String(range).match(/\d{1,2}:\d{2}–(\d{1,2}):(\d{2})/);return m?Number(m[1])*60+Number(m[2]):null;}
+function mapping(table){const map={};table.querySelectorAll('tr').forEach(tr=>{if(Object.keys(map).length)return;[...tr.querySelectorAll('th')].forEach((th,i)=>{const n=norm(th.textContent).toLowerCase();if(n.includes('tid'))map.time=i;if(n.includes('titel'))map.title=i;if(n.includes('ressource'))map.resource=i;});});return map;}
+function read(){
+const tables=document.querySelectorAll('#source table');if(!tables.length)return null;
+const output=[],keys=new Map();
+tables.forEach(table=>{const h=mapping(table);table.querySelectorAll('tr').forEach(tr=>{
+if(tr.querySelector('th'))return;const cells=[...tr.cells],vals=cells.map(c=>norm(c.textContent));if(cells.length<2||!isToday(tr.textContent))return;
+const ix=h.time??vals.findIndex(s=>/\d{1,2}[:.]\d{2}/.test(s));if(ix<0)return;
+const t=time(vals[ix]),title=vals[h.title??(ix+1)];if(!t||!title)return;
+const res=vals[h.resource??(ix+4)]||'';
+const key=(t+'|'+title).toLowerCase();let item=keys.get(key);
+if(!item){item={t,title,resources:[]};keys.set(key,item);output.push(item);}
+let resource=norm(res);
+if(/Karlsvognen/i.test(resource)&&/(Gamma|Zeta)/i.test(tr.textContent))resource=resource.replace(/Mødelokale\s+Karlsvognen|Karlsvognen/ig,'').trim();
+if(resource&&!item.resources.includes(resource))item.resources.push(resource);
+});});
+output.sort((a,b)=>a.t.localeCompare(b.t,'da'));return output;
+}
+function render(){
+const all=read();if(!all)return false;
+const data=all;
+if(!data.length){list.innerHTML='<div class="empty">'+('Ingen bookinger fundet for '+fmt+' i det tilgængelige Conventus-feed')+'</div>';list.style.setProperty('--rows','1');list.classList.remove('dense','very-dense');return true;}
+list.innerHTML=data.map(x=>'<div class="booking"><div class="time">'+esc(x.t)+'</div><div class="activity">'+esc(x.title)+'</div><div class="resources">'+(x.resources.length?x.resources.map(r=>'<span class="resource">'+esc(r)+'</span>').join(''):'<span class="resource">—</span>')+'</div></div>').join('');
+list.style.setProperty('--rows',String(data.length));list.classList.toggle('dense',data.length>8);list.classList.toggle('very-dense',data.length>17);return true;
+}
+let count=0;const poll=setInterval(()=>{count++;if(render()||count>=100){clearInterval(poll);if(count>=100&&list.textContent.includes('Henter'))list.innerHTML='<div class="empty">Kunne ikke hente dagens aktiviteter. Skærmen forsøger igen automatisk.</div>';}},300);
+// Skjul afsluttede aktiviteter hvert 15. sekund uden at genindlæse Conventus.
+
+})();
+</script>
+</body>
+</html>
