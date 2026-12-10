@@ -65,8 +65,8 @@ footer .website{font-weight:900;color:#8D3717;font-size:clamp(18px,1.3vw,52px);l
 <script>
 (function(){
 const preview=new URLSearchParams(location.search).get('dag');
-const vis=preview==='mandag'||preview==='torsdag'?'14':'1';
-const url='https://www.conventus.dk/dataudv/www/booking_v2_liste.php?forening=2944&vis='+vis+'&ressourcer=5394;5395;41893;41892;41895;41896;43929;43931;26597;40665;5396;22230;47117&kategorier=&kun_egne=false&skyggebookinger=false&gruppeAfd=&layout=relativ&columns=skygge;dato;tid;titel;info;kategori;ressource;book&heads=day';
+const vis=preview==='mandag'||preview==='torsdag'?'14':'10';
+const url='https://www.conventus.dk/dataudv/www/booking_v2_liste.php?forening=2944&vis='+vis+'&ressourcer=5394;5395;41893;41892;41895;41896;43929;41317;43931;45478;26597;26596;40665;5396;22230;47117&kategorier=&kun_egne=false&skyggebookinger=true&gruppeAfd=&columns=skygge;dato;tid;titel;kategori;ressource;book&heads=day';
 document.write('<scr'+'ipt src="'+url+'"></scr'+'ipt>');
 })();
 </script>
@@ -103,7 +103,7 @@ tables.forEach(table=>{const h=mapping(table);table.querySelectorAll('tr').forEa
 if(tr.querySelector('th'))return;const cells=[...tr.cells],vals=cells.map(c=>norm(c.textContent));if(cells.length<2||!isToday(tr.textContent))return;
 const ix=h.time??vals.findIndex(s=>/\d{1,2}[:.]\d{2}/.test(s));if(ix<0)return;
 const t=time(vals[ix]),title=vals[h.title??(ix+1)];if(!t||!title)return;
-const res=vals[h.resource??(ix+4)]||'';
+const res=vals[h.resource??(ix+3)]||'';
 const key=(t+'|'+title).toLowerCase();let item=keys.get(key);
 if(!item){item={t,title,resources:[]};keys.set(key,item);output.push(item);}
 let resource=norm(res);
