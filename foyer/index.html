@@ -99,15 +99,8 @@ function mapping(table){const map={};table.querySelectorAll('tr').forEach(tr=>{i
 function read(){
 const tables=document.querySelectorAll('#source table');if(!tables.length)return null;
 const output=[],keys=new Map();
-tables.forEach(table=>{
-const h=mapping(table);
-let sectionDateMatches=false;
-table.querySelectorAll('tr').forEach(tr=>{
-const cells=[...tr.cells],vals=cells.map(c=>norm(c.textContent));
-const rowHasDate=/(\d{1,2})[-./](\d{1,2})[-./](\d{4})/.test(tr.textContent);
-if(rowHasDate)sectionDateMatches=isToday(tr.textContent);
-if(tr.querySelector('th') && !tr.querySelector('td'))return;
-if(cells.length<2 || !(rowHasDate?isToday(tr.textContent):sectionDateMatches))return;
+tables.forEach(table=>{const h=mapping(table);table.querySelectorAll('tr').forEach(tr=>{
+if(tr.querySelector('th'))return;const cells=[...tr.cells],vals=cells.map(c=>norm(c.textContent));if(cells.length<2||!isToday(tr.textContent))return;
 const ix=h.time??vals.findIndex(s=>/\d{1,2}[:.]\d{2}/.test(s));if(ix<0)return;
 const t=time(vals[ix]),title=vals[h.title??(ix+1)];if(!t||!title)return;
 const res=vals[h.resource??(ix+3)]||'';
