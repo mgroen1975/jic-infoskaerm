@@ -104,7 +104,7 @@ const h=mapping(table);
 let sectionDateMatches=false;
 table.querySelectorAll('tr').forEach(tr=>{
 const cells=[...tr.cells],vals=cells.map(c=>norm(c.textContent));
-const rowHasDate=/(\\d{1,2})[-./](\\d{1,2})[-./](\\d{4})/.test(tr.textContent);
+const rowHasDate=/(\d{1,2})[-./](\d{1,2})[-./](\d{4})/.test(tr.textContent);
 if(rowHasDate)sectionDateMatches=isToday(tr.textContent);
 if(tr.querySelector('th') && !tr.querySelector('td'))return;
 if(cells.length<2 || !(rowHasDate?isToday(tr.textContent):sectionDateMatches))return;
