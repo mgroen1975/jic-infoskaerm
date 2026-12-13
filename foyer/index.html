@@ -16,7 +16,9 @@ main{display:flex;flex-direction:column;flex:1;min-height:0;background:#fff;bord
 .heading{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(95deg,#6F2911,#8D3717);color:#fff;padding:1.4vh 2.1vw;min-height:8vh}
 .heading h1{font-size:clamp(25px,2.15vw,80px);margin:0;font-weight:800;letter-spacing:-.025em}.live{font-size:clamp(12px,.85vw,34px);font-weight:750;letter-spacing:.11em;opacity:.9}.live:before{content:"";display:inline-block;width:.65em;height:.65em;background:#f3ce95;border-radius:50%;margin-right:.7em}
 .colheads{display:grid;grid-template-columns:18% 57% 25%;padding:1.1vh 2vw;background:#f2dfd6;color:#795343;font-size:clamp(14px,1vw,42px);font-weight:800;text-transform:uppercase;letter-spacing:.09em}
-#list{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-rows:repeat(var(--rows,1),minmax(0,1fr))}
+#list{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+/* Aktiviteter starter altid øverst. Rækkerne er kompakte og kan krympe, når der er mange. */
+#list .booking{flex:0 1 6vh;height:auto;min-height:0;width:100%}
 .booking{display:grid;grid-template-columns:18% 57% 25%;align-items:center;min-height:0;height:100%;padding:0 2vw;border-bottom:1px solid var(--line);gap:0;overflow:hidden}
 .booking:nth-child(even){background:#fbf6f3}.booking:last-child{border:0}
 .time{display:flex;align-items:center;height:100%;line-height:1.1;font-size:clamp(20px,1.75vw,70px);font-weight:850;color:#8D3717;white-space:nowrap;letter-spacing:-.025em}
