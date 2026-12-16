@@ -106,6 +106,7 @@ try{
       elseif(preg_match('/livredder|livredning/u',$classification))$category='Livredder';
       elseif(preg_match('/halassistent|halmedarbejder|haldrift/u',$classification))$category='Halassistent';
       elseif(preg_match('/kontor|administration|bogholder/u',$classification))$category='Kontor';
+      elseif(preg_match('/rengøring|rengoering|cleaning/u',$classification))$category='Rengøring';
       else $category='Øvrige';
       $over18=null;
       if($category==='Café'){
