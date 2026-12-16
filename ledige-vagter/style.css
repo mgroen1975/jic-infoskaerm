@@ -38,3 +38,8 @@ h1{font-size:clamp(25px,2.4vw,42px);margin:2px 0}
 .age-tag{padding:1px 4px;font-size:10px}
 .state{margin-top:3px;padding:2px 5px}
 footer{padding-top:9px}
+
+/* Approved vacation entries (only when separately provided by Planday absence API) */
+.item.vacation{background:#283c50;border-left-color:#87b6e0}
+.item.vacation .person{margin:0;font-weight:750}
+.leave-label{display:inline-block;margin-top:4px;padding:2px 6px;border-radius:4px;background:#365777;color:#d2edff;font-size:10px;font-weight:850;letter-spacing:.04em}
