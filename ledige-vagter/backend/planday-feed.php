@@ -11,12 +11,6 @@ header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('Access-Control-Allow-Origin: https://kontor.jic.dk');
 header('Vary: Origin');
-// Employee names must not be served by an unrestricted public endpoint.
-// JIC_ALLOWED_IPS must list the monitor or staff network IP addresses.
-$allowed=array_filter(array_map('trim',explode(',',(string)(getenv('JIC_ALLOWED_IPS') ?: ''))));
-if(!$allowed || !in_array($_SERVER['REMOTE_ADDR']??'', $allowed,true)){
- http_response_code(403);echo json_encode(['error'=>'Adgang nægtet']);exit;
-}
 function output(int $code, array $data): never {
     http_response_code($code);
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -36,7 +30,6 @@ function requestJson(string $url, array $headers = [], ?string $post = null): ar
     $raw=curl_exec($ch);
     $status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);
     $error=curl_error($ch);
-    curl_close($ch);
     if($raw===false || $status<200 || $status>=300)throw new RuntimeException("External API error ".$status." ".$error);
     $data=json_decode($raw,true);
     if(!is_array($data))throw new RuntimeException("Unexpected API response");
@@ -47,6 +40,11 @@ $config=is_file($configFile)?require $configFile:null;
 $id=is_array($config)?($config['client_id']??null):null;
 $refresh=is_array($config)?($config['refresh_token']??null):null;
 if(!$id || !$refresh)output(503,['error'=>'Serveren mangler API-konfiguration']);
+$allowed=$config['allowed_ips']??[];
+if(!is_array($allowed) || !$allowed || !in_array($_SERVER['REMOTE_ADDR']??'', $allowed,true)){
+    output(403,['error'=>'Kun intern adgang']);
+}
+
 try{
     $auth=requestJson('https://id.planday.com/connect/token',
        ['Content-Type: application/x-www-form-urlencoded'],
@@ -69,14 +67,14 @@ try{
     }
     $departments=[];
     try {
-      $r=requestJson('https://openapi.planday.com/hr/v1/Departments',$headers);
+      $r=requestJson('https://openapi.planday.com/hr/v1.0/departments',$headers);
       foreach(($r['data']??[]) as $d){
         if(isset($d['id'],$d['name']))$departments[(string)$d['id']]=(string)$d['name'];
       }
     } catch(Throwable $ignored){}
     $employeeCache=[];$groupCache=[];
     try {
-      $r=requestJson('https://openapi.planday.com/hr/v1.0/employeegroups?limit=500',$headers);
+      $r=requestJson('https://openapi.planday.com/hr/v1.0/employeegroups?limit=100',$headers);
       foreach(($r['data']??[]) as $g)if(isset($g['id'],$g['name']))$groupCache[(string)$g['id']]=(string)$g['name'];
     } catch(Throwable $ignored){}
     $items=[];
@@ -88,10 +86,10 @@ try{
       $employeeId=$s['employeeId']??($s['employee']['id']??null);
       $assigned= $employeeId!==null && $employeeId!=='' && $employeeId!==0 && $employeeId!=='0';
       $isOpen=in_array($rawStatus,['open','openshift','available'],true);
-      $isFilled=in_array($rawStatus,['assigned','punchclockstarted','approved','confirmed','filled','published','accepted'],true);
+      $isFilled=in_array($rawStatus,['assigned','punchclockstarted','pendingapproval','approved','confirmed','filled','published','accepted'],true);
       // Conservative mapping: never infer a vacant shift from missing employeeId alone.
       // Adjust after validating real status values in the tenant's API response.
-      if($assigned && ($isFilled || !$isOpen))$state='filled';
+      if($assigned && $isFilled)$state='filled';
       elseif(!$assigned && $isOpen)$state='open';
       elseif(!$assigned && $isFilled)continue;
       else continue;
@@ -102,7 +100,7 @@ try{
       if($day < $start || $day >= $end)continue;
       $department=$departments[(string)($s['departmentId']??'')]??'Jetsmark Idrætscenter';
       $groupName=$groupCache[(string)($s['employeeGroupId']??'')]??(string)($s['employeeGroupName']??'');
-      $roleName=(string)($s['positionName']??$s['shiftTypeName']??'Vagt');
+      $roleName=(string)($s['positionName']??$s['shiftTypeName']??$groupName??'Vagt');
       $classification=mb_strtolower($groupName.' '.$roleName,'UTF-8');
       if(preg_match('/caf[eé]/u',$classification))$category='Café';
       elseif(preg_match('/livredder|livredning/u',$classification))$category='Livredder';
