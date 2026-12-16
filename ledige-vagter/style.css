@@ -8,3 +8,33 @@
 .item.open .person{color:#ffd39e}
 .shift-meta{display:flex;gap:5px;flex-wrap:wrap;align-items:center;color:#aabbd0;font-size:clamp(10px,.68vw,12px);line-height:1.25}
 .age-tag{background:#713e51;color:#ffe1e7;border:1px solid #a3697a;border-radius:4px;padding:2px 5px;font-weight:800;white-space:nowrap}
+
+/* Compact 16:9 board: retain full names and times; prioritize visible week */
+.screen{padding:clamp(10px,1.25vw,22px);gap:clamp(8px,.9vw,15px)}
+.top{padding-bottom:10px}
+.mark{width:53px;height:53px;border-radius:11px;font-size:19px}
+.brand{gap:12px}
+h1{font-size:clamp(25px,2.4vw,42px);margin:2px 0}
+.org{font-size:clamp(10px,.72vw,12px)}
+.subtitle{font-size:clamp(11px,.78vw,14px)}
+.clock strong{font-size:clamp(24px,2.35vw,38px)}
+.clock span{font-size:clamp(11px,.8vw,14px)}
+.overview{gap:10px}
+.countchip{padding:4px 9px}
+.countchip strong{font-size:16px}
+.week-grid{gap:clamp(5px,.52vw,9px)}
+.day{border-radius:9px}
+.dayhead{padding:8px 9px}
+.dayname{font-size:clamp(10px,.8vw,13px)}
+.daydate{margin-top:3px;font-size:clamp(10px,.75vw,13px)}
+.items{padding:6px;gap:6px}
+.category-section{padding-top:5px}
+.category-heading{font-size:clamp(9px,.68vw,11px);margin-bottom:4px}
+.category-entries{gap:4px}
+.item{border-left-width:3px;border-radius:6px;padding:6px 6px}
+.item .hours{font-size:clamp(11px,.83vw,14px)}
+.person{font-size:clamp(11px,.74vw,13px);line-height:1.16;margin:3px 0 0}
+.shift-meta{font-size:10px;gap:4px;margin-top:3px}
+.age-tag{padding:1px 4px;font-size:10px}
+.state{margin-top:3px;padding:2px 5px}
+footer{padding-top:9px}
