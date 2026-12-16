@@ -74,12 +74,18 @@ function render(data){
    }
    box.append(hours,person);
    if(meta.childElementCount)box.append(meta);
+   if(!isOpen && (s.punchIn||s.punchOut)){
+     const punch=document.createElement("div");punch.className="punch";
+     const hhmm=value=>/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}/.test(String(value||""))?String(value).slice(11,16):"";
+     const entered=hhmm(s.punchIn),exited=hhmm(s.punchOut);
+     if(entered||exited){punch.textContent="Stempelur: "+(entered||"—")+"–"+(exited||"—");box.append(punch)}
+   }
    if(isOpen){const badge=document.createElement("span");badge.className="state";badge.textContent="LEDIG";box.append(badge);}section.querySelector(".category-entries").append(box);
    if(isOpen)open++;else filled++;
  }
  // Absences are separate from shifts. Only render approved entries provided by a future, secured absence feed.
  for(const absence of (Array.isArray(data.absences)?data.absences:[])){
-   if(!absence || absence.status!=="approved" || absence.type!=="vacation" || !absence.employeeName || !absence.startDate || !absence.endDate)continue;
+   if(!absence || absence.status!=="approved" || !["vacation","timeoff"].includes(absence.type) || !absence.employeeName || !absence.startDate || !absence.endDate)continue;
    const start=String(absence.startDate).slice(0,10), end=String(absence.endDate).slice(0,10);
    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(start)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(end))continue;
    const category=CATEGORIES.includes(absence.category)?absence.category:"Øvrige";
@@ -96,7 +102,7 @@ function render(data){
      }
      const box=document.createElement("div");box.className="item vacation";
      const label=document.createElement("div");label.className="person";label.textContent=String(absence.employeeName).slice(0,120);
-     const type=document.createElement("div");type.className="leave-label";type.textContent="FERIE";
+     const type=document.createElement("div");type.className="leave-label";type.textContent=absence.type==="timeoff"?"AFSPADSERING":"FERIE";
      box.append(label,type);section.querySelector(".category-entries").append(box);
    }
  }
