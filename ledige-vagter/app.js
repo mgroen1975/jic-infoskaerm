@@ -24,22 +24,52 @@ function build(){
  const range=days();$("period").textContent=fmtShort.format(range[0])+" – "+fmtShort.format(range[6])+" · 7 dage frem";
 }
 function message(text){$("notice").hidden=false;$("notice").textContent=text}
+const CATEGORIES=["Café","Halassistent","Kontor","Livredder","Øvrige"];
+function safeCategory(s){
+ const exact=String(s.category||"").trim();
+ if(CATEGORIES.includes(exact))return exact;
+ const text=String(s.group||"")+" "+String(s.role||"");
+ if(/caf[eé]|café norma/i.test(text))return "Café";
+ if(/livredder|livredning/i.test(text))return "Livredder";
+ if(/halassistent|halmedarbejder|haldrift/i.test(text))return "Halassistent";
+ if(/kontor|administration|bogholder/i.test(text))return "Kontor";
+ return "Øvrige";
+}
 function render(data){
  const shifts=data.shifts.filter(s=>s && ["open","filled"].includes(s.status)&&typeof s.start==="string"&&typeof s.end==="string"&&Number.isFinite(Date.parse(s.start))&&Number.isFinite(Date.parse(s.end)));
  build();
  let open=0,filled=0;
+ const columns=[...document.querySelectorAll(".day")];
  for(const s of shifts.sort((a,b)=>Date.parse(a.start)-Date.parse(b.start))){
-   const day=getDay(new Date(s.start));const holder=[...document.querySelectorAll(".day")].find(el=>el.dataset.day===day);
+   const day=getDay(new Date(s.start)), holder=columns.find(el=>el.dataset.day===day);
    if(!holder)continue;
-   const box=document.createElement("div");box.className="item "+(s.status==="open"?"open":"filled");
+   const category=safeCategory(s), isOpen=s.status==="open";
+   let section=[...holder.querySelectorAll(".category-section")].find(x=>x.dataset.category===category);
+   if(!section){
+     section=document.createElement("section");section.className="category-section";section.dataset.category=category;
+     const heading=document.createElement("h3");heading.className="category-heading";heading.textContent=category;
+     const entries=document.createElement("div");entries.className="category-entries";section.append(heading,entries);
+     const categoryOrder=CATEGORIES.indexOf(category);
+     const next=[...holder.querySelectorAll(".category-section")].find(x=>CATEGORIES.indexOf(x.dataset.category)>categoryOrder);
+     holder.querySelector(".items").insertBefore(section,next||null);
+   }
+   const box=document.createElement("div");box.className="item "+(isOpen?"open":"filled");
    const hours=document.createElement("div");hours.className="hours";hours.textContent=fmtTime.format(new Date(s.start))+"–"+fmtTime.format(new Date(s.end));
-   const role=document.createElement("div");role.className="role";role.textContent=String(s.role||"Vagt").slice(0,80);
-   const dep=document.createElement("div");dep.className="department";dep.textContent=String(s.department||"JIC").slice(0,60);
-   const badge=document.createElement("span");badge.className="state";badge.textContent=s.status==="open"?"LEDIG":"BESAT";
-   box.append(hours,role,dep,badge);holder.querySelector(".items").append(box);
-   if(s.status==="open")open++;else filled++;
+   const person=document.createElement("div");person.className="person";
+   const name=String(s.employeeName||"").trim();
+   person.textContent=isOpen?"LEDIG VAGT":name||"Besat · navn ikke tilgængeligt";
+   const meta=document.createElement("div");meta.className="shift-meta";
+   const ageFlag=category==="Café" && (s.over18===true || s.over18===false);
+   if(ageFlag){const tag=document.createElement("span");tag.className="age-tag";tag.textContent=s.over18?"+18":"Under 18";meta.append(tag);}
+   const roleText=String(s.role||"").trim();
+   if(roleText && roleText.toLocaleLowerCase("da-DK")!==category.toLocaleLowerCase("da-DK")){
+     const role=document.createElement("span");role.textContent=roleText.slice(0,60);meta.append(role);
+   }
+   const badge=document.createElement("span");badge.className="state";badge.textContent=isOpen?"LEDIG":"BESAT";
+   box.append(hours,person,meta,badge);section.querySelector(".category-entries").append(box);
+   if(isOpen)open++;else filled++;
  }
- for(const day of document.querySelectorAll(".day"))if(!day.querySelector(".item")){const p=document.createElement("div");p.className="no-shifts";p.textContent="Ingen vagter";day.querySelector(".items").append(p)}
+ for(const day of columns)if(!day.querySelector(".item")){const p=document.createElement("div");p.className="no-shifts";p.textContent="Ingen vagter";day.querySelector(".items").append(p)}
  $("openCount").textContent=String(open);$("filledCount").textContent=String(filled);
  $("notice").hidden=true;$("updated").textContent="Opdateret "+fmtTime.format(new Date(data.updatedAt||Date.now()));
  status("Planday opdateret","live");
