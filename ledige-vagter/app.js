@@ -1,5 +1,5 @@
 /* Display-only browser code. Do not put credentials here. */
-const SOURCE = ""; // HTTPS address of a protected server feed, after deployment and validation.
+const SOURCE = "https://api.jic.dk/jic-planday-vagtoversigt.php"; // IP-restricted staff feed on Simply.com.
 const TZ = "Europe/Copenhagen";
 const $=id=>document.getElementById(id);
 const fmtDate=new Intl.DateTimeFormat("da-DK",{weekday:"long",day:"numeric",month:"long",timeZone:TZ});
