@@ -13,6 +13,13 @@ function render(data){
  $("notice").className="notice"+(verified?"":" error");
  $("notice").textContent=verified?"Begge datakilder kontrolleret. Bemærk at forslag altid kræver menneskelig vurdering.":"IKKE VERIFICERET: "+(c.error||"Conventus-data kunne ikke valideres")+". Forslag nedenfor er kun foreløbige og må ikke bruges som en komplet bemandingskontrol.";
  $("status").textContent=verified?"Kilder verificeret":"Kontrol kræver validering";
+ const feed=c.feedInfo||null;
+ let diagnostic=$("feedDiagnostic");
+ if(!diagnostic){diagnostic=document.createElement("div");diagnostic.id="feedDiagnostic";diagnostic.className="notice";$("notice").insertAdjacentElement("afterend",diagnostic);}
+ if(!verified && feed){
+   diagnostic.hidden=false;
+   diagnostic.textContent="Conventus kildekontrol: "+feed.bytes+" bytes · "+feed.responseType+" · tabel="+(feed.tableTag?"ja":"nej")+" · rækker="+(feed.rowTag?"ja":"nej")+" · indkodet HTML="+(feed.escapedTable?"ja":"nej")+".";
+ }else diagnostic.hidden=true;
  $("updated").textContent="Opdateret "+clockFmt.format(new Date(data.updatedAt||Date.now()));
  const root=$("items");root.replaceChildren();
  const suggestions=Array.isArray(data.suggestions)?data.suggestions:[];
