@@ -4,10 +4,5 @@
 </style></head><body><main class="screen"><header><div class="brand"><div class="logo">JIC</div><div><div class="org">JETSMARK IDRÆTSCENTER</div><h1>Bemandingskontrol</h1><div id="period" class="subtitle">Arrangementer og vagtplan · 30 dage</div></div></div><div class="clock" id="clock">--:--<small id="today">Henter dato…</small></div></header>
 <div class="stats"><div class="stat">Mulige mangler <strong id="missing">—</strong></div><div class="stat">Bookinger læst <strong id="bookings">—</strong></div><div class="stat">Planday-vagter <strong id="shifts">—</strong></div><div class="status" id="status">Henter data…</div></div>
 <div class="notice" id="notice">Afventer datakontrol. Ingen bemandingskonklusion uden verificerede kilder.</div><section class="grid" id="items" aria-label="Bemandingsforslag"></section><footer><span>JIC · Intern bemandingskontrol</span><span id="updated">Ingen kontrol udført</span><span>Automatisk dataopdatering hvert 5. minut</span></footer></main>
-<div id="conventus-feed" aria-hidden="true" style="position:absolute;left:-100000px;top:0;width:1200px;visibility:hidden;pointer-events:none"><script>
-(function(){
-const src='https://www.conventus.dk/dataudv/www/booking_v2_liste.php?forening=2944&vis=30&ressourcer=5394;5395;41893;41892;41895;41896;43929;41317;43931;45478;26597;26596;40665;5396;22230;47117&kategorier=&kun_egne=false&skyggebookinger=true&gruppeAfd=&columns=skygge;dato;tid;titel;kategori;ressource;book&heads=day';
-document.write('<scr'+'ipt src="'+src+'"><'+'/script>');
-})();
-</script></div>
+<iframe id="conventus-frame" src="./conventus-test.html" title="Conventus 30-dages bookingfeed" aria-hidden="true" tabindex="-1" style="position:absolute;left:-100000px;top:0;width:1200px;height:1200px;border:0;pointer-events:none"></iframe>
 <script>const v=Date.now().toString();const s=document.createElement("script");s.src="./app.js?v="+v;document.body.appendChild(s)</script></body></html>
