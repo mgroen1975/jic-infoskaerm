@@ -34,8 +34,12 @@ function render(data){
 async function load(){
  try{const c=new AbortController(),timer=setTimeout(()=>c.abort(),45000);
  let response;try{response=await fetch(SOURCE,{cache:"no-store",signal:c.signal})}finally{clearTimeout(timer)}
- if(!response.ok)throw Error("HTTP "+response.status);
- render(await response.json());
+ const type=response.headers.get("content-type")||"";
+ if(!type.includes("application/json"))throw Error("API'et returnerer ikke JSON (HTTP "+response.status+")");
+ const result=await response.json();
+ if(!response.ok)throw Error(String(result.detail||result.error||("HTTP "+response.status)).slice(0,200));
+ if(!Array.isArray(result.suggestions))throw Error("Uventet API-format");
+ render(result);
  }catch(e){$("status").textContent="Datakilde utilgængelig";$("notice").className="notice error";$("notice").textContent="Kan ikke hente bemandingskontrol: "+e.message+". Skærmen må ikke tolkes som godkendt bemanding.";}
 }
 clock();setInterval(clock,20000);load();setInterval(load,5*60*1000);
