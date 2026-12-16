@@ -1,25 +1,8 @@
 <!doctype html>
-<html lang="da">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex,nofollow">
-  <title>Ledige vagter · Jetsmark Idrætscenter</title>
-  <link rel="stylesheet" href="./style.css">
-  <script defer src="./app.js"></script>
-</head>
-<body>
-  <main class="screen" aria-live="polite">
-    <header class="top">
-      <div class="brand"><div class="mark">JIC</div><div><div class="org">JETSMARK IDRÆTSCENTER</div><h1>Ledige vagter</h1><p class="subtitle">Se ledige vagter og ansøg via Planday</p></div></div>
-      <div class="clock"><strong id="clock">--:--</strong><span id="today">Henter dato…</span></div>
-    </header>
-    <div class="overview"><div><span class="overline">KOMMENDE LEDIGE VAGTER</span><strong id="count">—</strong></div><div class="status" id="status"><span class="dot"></span><span id="statusText">Afventer dataforbindelse</span></div></div>
-    <section class="content" aria-label="Oversigt over ledige vagter">
-      <div id="shifts" class="shift-grid"></div>
-      <div id="empty" class="empty"><div class="empty-icon">◷</div><h2>Afventer Planday-forbindelse</h2><p>Skærmen er klar. Ledige vagter vises automatisk, når den sikre dataforbindelse er etableret.</p></div>
-    </section>
-    <footer><span>JIC · Personaletavle</span><span id="updated">Ingen data indlæst</span><span>Tag en vagt i Planday-appen</span></footer>
-  </main>
-</body>
-</html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Ugeoversigt · Jetsmark Idrætscenter</title><link rel="stylesheet" href="./style.css"><script defer src="./app.js"></script></head>
+<body><main class="screen">
+<header class="top"><div class="brand"><div class="mark">JIC</div><div><div class="org">JETSMARK IDRÆTSCENTER</div><h1>Vagtoversigt</h1><p class="subtitle" id="period">De næste 7 dage · besatte og ledige vagter</p></div></div><div class="clock"><strong id="clock">--:--</strong><span id="today">Henter dato…</span></div></header>
+<div class="overview"><div class="totals"><span class="overline">KOMMENDE 7 DAGE</span><span class="countchip">Besatte <strong id="filledCount">—</strong></span><span class="countchip openchip">Ledige <strong id="openCount">—</strong></span></div><div class="status" id="status"><span class="dot"></span><span id="statusText">Afventer sikker dataforbindelse</span></div></div>
+<section class="content" aria-label="Ugeoversigt"><div id="week" class="week-grid"></div><div id="notice" class="notice">Skærmen er klar til de næste 7 dage. Vi afventer fortsat forbindelse til Planday, så ingen vagter vises endnu.</div></section>
+<footer><span>JIC · Intern personaleoversigt</span><span id="updated">Ingen data indlæst</span><span><i class="legend filled"></i> Besat <i class="legend available"></i> Ledig</span></footer>
+</main></body></html>
