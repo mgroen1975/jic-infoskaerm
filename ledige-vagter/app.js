@@ -62,11 +62,12 @@ function render(data){
    const ageFlag=category==="Café" && (s.over18===true || s.over18===false);
    if(ageFlag){const tag=document.createElement("span");tag.className="age-tag";tag.textContent=s.over18?"+18":"Under 18";meta.append(tag);}
    const roleText=String(s.role||"").trim();
-   if(roleText && roleText.toLocaleLowerCase("da-DK")!==category.toLocaleLowerCase("da-DK")){
+   if(roleText && roleText.toLocaleLowerCase("da-DK")!==category.toLocaleLowerCase("da-DK") && !(category==="Café" && /caf[eé]/i.test(roleText))){
      const role=document.createElement("span");role.textContent=roleText.slice(0,60);meta.append(role);
    }
-   const badge=document.createElement("span");badge.className="state";badge.textContent=isOpen?"LEDIG":"BESAT";
-   box.append(hours,person,meta,badge);section.querySelector(".category-entries").append(box);
+   box.append(hours,person);
+   if(meta.childElementCount)box.append(meta);
+   if(isOpen){const badge=document.createElement("span");badge.className="state";badge.textContent="LEDIG";box.append(badge);}section.querySelector(".category-entries").append(box);
    if(isOpen)open++;else filled++;
  }
  for(const day of columns)if(!day.querySelector(".item")){const p=document.createElement("div");p.className="no-shifts";p.textContent="Ingen vagter";day.querySelector(".items").append(p)}
