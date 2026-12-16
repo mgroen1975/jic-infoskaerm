@@ -76,7 +76,7 @@ function render(data){
    if(meta.childElementCount)box.append(meta);
    if(!isOpen && (s.punchIn||s.punchOut)){
      const punch=document.createElement("div");punch.className="punch";
-     const hhmm=value=>/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}/.test(String(value||""))?String(value).slice(11,16):"";
+     const hhmm=value=>/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(String(value||""))?String(value).slice(11,16):"";
      const entered=hhmm(s.punchIn),exited=hhmm(s.punchOut);
      if(entered||exited){punch.textContent="Stempelur: "+(entered||"—")+"–"+(exited||"—");box.append(punch)}
    }
@@ -87,7 +87,7 @@ function render(data){
  for(const absence of (Array.isArray(data.absences)?data.absences:[])){
    if(!absence || absence.status!=="approved" || !["vacation","timeoff"].includes(absence.type) || !absence.employeeName || !absence.startDate || !absence.endDate)continue;
    const start=String(absence.startDate).slice(0,10), end=String(absence.endDate).slice(0,10);
-   if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(start)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(end))continue;
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end))continue;
    const category=CATEGORIES.includes(absence.category)?absence.category:"Øvrige";
    for(const day of columns){
      const key=day.dataset.day;
