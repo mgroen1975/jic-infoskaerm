@@ -1,18 +1,23 @@
-/* Dedicated 16:9 vacancy slide; inherit JIC header from style.css */
-.vacancies-screen{gap:clamp(10px,1vw,18px)}
-.vacancies-screen h1{font-size:clamp(30px,3vw,54px);color:#ffdee1;letter-spacing:.015em}
+/* Same seven-column week layout as the full JIC staffing overview. */
+.vacancies-screen{gap:clamp(8px,.9vw,15px)}
+.vacancies-screen h1{font-size:clamp(25px,2.4vw,42px);color:#fff}
 .vacancies-content{display:flex;flex-direction:column;flex:1;min-height:0}
-.vacancies-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-content:start;gap:clamp(12px,1.3vw,24px)}
-.vacancy-day{background:#192639;border:1px solid #3c465e;border-radius:12px;padding:clamp(10px,1vw,16px);min-width:0;display:flex;flex-direction:column;gap:9px}
-.vacancy-dayhead{margin:0;padding:0 2px 6px;font-size:clamp(16px,1.22vw,22px);font-weight:850;text-transform:capitalize;border-bottom:1px solid #45516a}
-.vacancy-card{background:#972e3a;border-left:5px solid #ffbdc3;border-radius:9px;padding:clamp(12px,1.3vw,20px);display:flex;flex-direction:column;gap:8px;min-width:0}
-.vacancy-category{text-transform:uppercase;letter-spacing:.075em;font-weight:850;font-size:clamp(14px,1vw,18px)}
-.vacancy-hours{font-size:clamp(24px,2.4vw,43px);line-height:1.12;letter-spacing:-.03em;font-variant-numeric:tabular-nums;font-weight:900;white-space:nowrap}
-.vacancy-label{font-size:clamp(12px,.9vw,16px);font-weight:900;letter-spacing:.12em;color:#ffe7e9}
-.vacancy-role{font-size:clamp(11px,.8vw,15px);color:#ffd7db}
-.vacancy-empty{grid-column:1/-1;text-align:center;align-self:center;justify-self:center;margin:10vh auto 0;padding:30px}
-.empty-check{font-size:clamp(60px,8vw,120px);color:#9edcb4;line-height:1}
-.vacancy-empty h2{font-size:clamp(28px,3vw,52px);margin:14px 0}
-.vacancy-empty p{font-size:clamp(16px,1.3vw,25px);color:#b7c8d7}
+.vacancies-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:stretch;gap:clamp(5px,.52vw,9px);min-height:0}
+.vacancy-day{background:#162236;border:1px solid #33425a;border-radius:9px;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.vacancy-day.today{border-color:#a76570}
+.vacancy-dayhead{padding:8px 9px;background:#253247;border-bottom:1px solid #35445d}
+.vacancy-day.today .vacancy-dayhead{background:#633a45}
+.vacancy-dayhead .dayname{text-transform:uppercase;letter-spacing:.08em;font-weight:800;font-size:clamp(10px,.8vw,13px)}
+.vacancy-dayhead .daydate{margin-top:3px;font-size:clamp(10px,.75vw,13px);color:#cad7e6}
+.vacancy-items{padding:6px;display:flex;flex-direction:column;gap:6px;flex:1}
+.vacancy-category-section{min-width:0;padding-top:5px;border-top:1px solid #3a4b64;display:flex;flex-direction:column;gap:4px}
+.vacancy-category-section:first-child{border-top:0;padding-top:0}
+.vacancy-category-section .category-heading{margin:0 0 3px;color:#e2afba;text-transform:uppercase;letter-spacing:.055em;font-size:clamp(9px,.68vw,11px);font-weight:850}
+.vacancy-card{background:#972e3a;border-left:3px solid #ffb3b9;color:#fff;border-radius:6px;padding:8px 7px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.vacancy-hours{font-size:clamp(12px,1vw,18px);font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vacancy-label{font-size:clamp(11px,.78vw,14px);font-weight:800;color:#fff}
+.vacancy-role{color:#ffe0e4;font-size:clamp(10px,.7vw,12px);overflow-wrap:anywhere}
+.vacancy-no-shifts{margin-top:8px;color:#9eafc3;text-align:center;font-size:clamp(10px,.8vw,13px);line-height:1.4;padding:12px 4px}
 .vacancies-screen footer{margin-top:auto}
-@media(max-width:680px){.vacancies-grid{grid-template-columns:1fr}}
+@media(max-width:1180px){.vacancies-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:680px){.vacancies-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
