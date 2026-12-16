@@ -14,3 +14,13 @@ This PHP code is **not deployed by GitHub Pages**. Install it separately on your
 Planday auth reference: https://openapi.planday.com/gettingstarted/authorization/
 
 Note: Because this repository is public-facing and GitHub Pages is static, it must never contain a token, employee information or a public unprotected JSON dump of staff schedules.
+
+## Named weekly schedule requirements (not yet live)
+
+- Screen now groups shifts under **Café**, **Halassistent**, **Kontor**, **Livredder** (or **Øvrige** if no unambiguous mapping).
+- Assigned shifts display employee names when returned by the HR API. Open shifts remain unnamed.
+- Café +18 and Under 18 labels are derived from Planday employee **group name**, never guessed from birthday or employee age. Confirm the group names and role mapping before launch.
+- In Planday API Access, also enable **HR Employee: Read** and **HR Employee Group: Read**. Current app only has Department + Scheduling read scopes; without new scopes, names and age flags will be missing.
+- This version requires `JIC_ALLOWED_IPS` to be set on the PHP host. The server will refuse all requests (403) unless the requesting device's IP matches. Do not rely on CORS or HTML `noindex` for staff privacy. Validate IP handling behind any proxy.
+- Never put personal names in a publicly readable JSON feed or static GitHub file; the screen and feed must be effectively access restricted. Consider serving both via the private PHP host instead of public GitHub Pages.
+- Before enabling, verify HR API employee/group URL format and payload, scheduling status semantics and shift pagination against the live tenant. This integration is a starter and is not production-tested.
