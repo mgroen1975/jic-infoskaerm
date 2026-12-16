@@ -40,14 +40,31 @@ function render(data){
   card.append(date,title,role,reason);root.append(card);
  }
 }
+const ACCESS_KEY="jic-bemandingskontrol-remote-access";
+function authBox(){
+ let box=$("remoteAccess");
+ if(box)return box;
+ box=document.createElement("section");box.id="remoteAccess";box.className="remote-access";
+ const heading=document.createElement("h2");heading.textContent="Fjernadgang til bemandingskontrol";
+ const expl=document.createElement("p");expl.textContent="Du er uden for JIC's netværk. Indtast adgangskoden for at se bemandingskontrollen. Koden gemmes kun i denne browser-session.";
+ const input=document.createElement("input");input.type="password";input.id="remoteCode";input.autocomplete="off";input.placeholder="Adgangskode";input.setAttribute("aria-label","Adgangskode");
+ const btn=document.createElement("button");btn.type="button";btn.textContent="Log ind";btn.addEventListener("click",()=>{const code=input.value.trim();if(code.length<24){input.setCustomValidity("Indtast hele adgangskoden");input.reportValidity();return;}input.setCustomValidity("");sessionStorage.setItem(ACCESS_KEY,code);input.value="";load()});
+ input.addEventListener("keydown",event=>{if(event.key==="Enter")btn.click()});
+ box.append(heading,expl,input,btn);
+ $("notice").insertAdjacentElement("afterend",box);
+ return box;
+}
+function showAuth(){authBox().hidden=false;$("notice").className="notice error";$("notice").textContent="Beskyttet fjernadgang: Log ind for at hente data."; $("status").textContent="Login kræves";}
 async function load(){
  try{const c=new AbortController(),timer=setTimeout(()=>c.abort(),45000);
- let response;try{response=await fetch(SOURCE,{cache:"no-store",signal:c.signal})}finally{clearTimeout(timer)}
+ let response;try{const key=sessionStorage.getItem(ACCESS_KEY)||"";response=await fetch(SOURCE,{cache:"no-store",signal:c.signal,headers:key?{"X-JIC-Access":key}:{}})}finally{clearTimeout(timer)}
+ if(response.status===403){sessionStorage.removeItem(ACCESS_KEY);showAuth();return;}
  const type=response.headers.get("content-type")||"";
  if(!type.includes("application/json"))throw Error("API'et returnerer ikke JSON (HTTP "+response.status+")");
  const result=await response.json();
  if(!response.ok)throw Error(String(result.detail||result.error||("HTTP "+response.status)).slice(0,200));
  if(!Array.isArray(result.suggestions))throw Error("Uventet API-format");
+ const auth=$('remoteAccess');if(auth)auth.hidden=true;
  render(result);
  }catch(e){$("status").textContent="Datakilde utilgængelig";$("notice").className="notice error";$("notice").textContent="Kan ikke hente bemandingskontrol: "+e.message+". Skærmen må ikke tolkes som godkendt bemanding.";}
 }
