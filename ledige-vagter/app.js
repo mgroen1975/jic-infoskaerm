@@ -24,15 +24,17 @@ function build(){
  const range=days();$("period").textContent=fmtShort.format(range[0])+" – "+fmtShort.format(range[6])+" · 7 dage frem";
 }
 function message(text){$("notice").hidden=false;$("notice").textContent=text}
-const CATEGORIES=["Café","Halassistent","Kontor","Livredder","Øvrige"];
+const CATEGORIES=["Café","Halassistent","Kontor","Livredder","Rengøring","Øvrige"];
 function safeCategory(s){
  const exact=String(s.category||"").trim();
+ if(/rengøring|rengoering|cleaning/i.test(String(s.role||"")+" "+String(s.group||"")))return "Rengøring";
  if(CATEGORIES.includes(exact))return exact;
  const text=String(s.group||"")+" "+String(s.role||"");
  if(/caf[eé]|café norma/i.test(text))return "Café";
  if(/livredder|livredning/i.test(text))return "Livredder";
  if(/halassistent|halmedarbejder|haldrift/i.test(text))return "Halassistent";
  if(/kontor|administration|bogholder/i.test(text))return "Kontor";
+ if(/rengøring|rengoering|cleaning/i.test(text))return "Rengøring";
  return "Øvrige";
 }
 function render(data){
