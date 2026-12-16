@@ -29,7 +29,7 @@ function build(){
  const range=days();$("period").textContent=fmtShort.format(range[0])+" – "+fmtShort.format(range[6])+" · 7 dage frem";
 }
 function message(text){$("notice").hidden=false;$("notice").textContent=text}
-const CATEGORIES=["Café","Halassistent","Kontor","Livredder","Rengøring","Øvrige"];
+const CATEGORIES=["Café","Halassistent","Kontor","Livredder","Rengøring","Øvrige","Ferie / Afspadsering"];
 function safeCategory(s){
  const exact=String(s.category||"").trim();
  if(/rengøring|rengoering|cleaning/i.test(String(s.role||"")+" "+String(s.group||"")))return "Rengøring";
@@ -101,7 +101,7 @@ function render(data){
    if(!absence || absence.status!=="approved" || !["vacation","timeoff"].includes(absence.type) || !absence.employeeName || !absence.startDate || !absence.endDate)continue;
    const start=String(absence.startDate).slice(0,10), end=String(absence.endDate).slice(0,10);
    if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end))continue;
-   const category=CATEGORIES.includes(absence.category)?absence.category:"Øvrige";
+   const category="Ferie / Afspadsering";
    for(const day of columns){
      const key=day.dataset.day;
      if(key<start||key>end)continue;
