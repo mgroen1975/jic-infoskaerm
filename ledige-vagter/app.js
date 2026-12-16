@@ -1,5 +1,5 @@
 /* Display-only browser code. Do not put credentials here. */
-const SOURCE = "https://api.jic.dk/jic-planday-vagtoversigt.php"; // IP-restricted staff feed on Simply.com.
+const SOURCE = "https://api.jic.dk/jic-planday-vagtoversigt-v2.php"; // IP-restricted staff feed on Simply.com.
 const TZ = "Europe/Copenhagen";
 const $=id=>document.getElementById(id);
 const fmtDate=new Intl.DateTimeFormat("da-DK",{weekday:"long",day:"numeric",month:"long",timeZone:TZ});
@@ -83,7 +83,7 @@ function render(data){
    if(isOpen){const badge=document.createElement("span");badge.className="state";badge.textContent="LEDIG";box.append(badge);}section.querySelector(".category-entries").append(box);
    if(isOpen)open++;else filled++;
  }
- // Absences are separate from shifts. Only render approved entries provided by a future, secured absence feed.
+ // Approved absences are independent of planned shifts. Highlight inconsistent overlap for review.
  for(const absence of (Array.isArray(data.absences)?data.absences:[])){
    if(!absence || absence.status!=="approved" || !["vacation","timeoff"].includes(absence.type) || !absence.employeeName || !absence.startDate || !absence.endDate)continue;
    const start=String(absence.startDate).slice(0,10), end=String(absence.endDate).slice(0,10);
@@ -103,7 +103,10 @@ function render(data){
      const box=document.createElement("div");box.className="item vacation";
      const label=document.createElement("div");label.className="person";label.textContent=String(absence.employeeName).slice(0,120);
      const type=document.createElement("div");type.className="leave-label";type.textContent=absence.type==="timeoff"?"AFSPADSERING":"FERIE";
-     box.append(label,type);section.querySelector(".category-entries").append(box);
+     box.append(label,type);
+     const overlap=shifts.some(s=>s.status==="filled" && String(s.employeeName||"").trim()===String(absence.employeeName||"").trim() && shiftDateKey(new Date(s.start))===key);
+     if(overlap){box.classList.add("conflict");const note=document.createElement("div");note.className="absence-conflict";note.textContent="Har også planlagt vagt – kontrollér Planday";box.append(note);}
+     section.querySelector(".category-entries").append(box);
    }
  }
  for(const day of columns)if(!day.querySelector(".item")){const p=document.createElement("div");p.className="no-shifts";p.textContent="Ingen vagter";day.querySelector(".items").append(p)}
