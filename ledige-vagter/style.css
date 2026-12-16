@@ -43,3 +43,15 @@ footer{padding-top:9px}
 .item.vacation{background:#283c50;border-left-color:#87b6e0}
 .item.vacation .person{margin:0;font-weight:750}
 .leave-label{display:inline-block;margin-top:4px;padding:2px 6px;border-radius:4px;background:#365777;color:#d2edff;font-size:10px;font-weight:850;letter-spacing:.04em}
+
+/* JIC shift status palette — muted sage for filled, prominent red for open */
+.item.filled{background:#405b51;border-left:4px solid #8fc4a5;color:#f7fbf8}
+.item.filled .person{color:#f5fbf7}
+.item.filled .shift-meta{color:#d5e5dc}
+.item.open{background:#972e3a;border-left:4px solid #ffb3b9;color:#fff}
+.item.open .person{color:#fff;font-weight:800}
+.item.open .shift-meta{color:#ffe0e4}
+.item.open .state{background:#6e1827;color:#fff;border:1px solid #f4a8ae;font-weight:900}
+.openchip{background:#842b38;border-color:#c9636f;color:#fff}
+.legend.filled{background:#8fc4a5}
+.legend.available{background:#e95965}
