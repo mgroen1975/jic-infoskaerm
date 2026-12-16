@@ -11,6 +11,12 @@ header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('Access-Control-Allow-Origin: https://kontor.jic.dk');
 header('Vary: Origin');
+// Employee names must not be served by an unrestricted public endpoint.
+// JIC_ALLOWED_IPS must list the monitor or staff network IP addresses.
+$allowed=array_filter(array_map('trim',explode(',',(string)(getenv('JIC_ALLOWED_IPS') ?: ''))));
+if(!$allowed || !in_array($_SERVER['REMOTE_ADDR']??'', $allowed,true)){
+ http_response_code(403);echo json_encode(['error'=>'Adgang nægtet']);exit;
+}
 function output(int $code, array $data): never {
     http_response_code($code);
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -66,6 +72,11 @@ try{
         if(isset($d['id'],$d['name']))$departments[(string)$d['id']]=(string)$d['name'];
       }
     } catch(Throwable $ignored){}
+    $employeeCache=[];$groupCache=[];
+    try {
+      $r=requestJson('https://openapi.planday.com/hr/v1.0/employeegroups?limit=500',$headers);
+      foreach(($r['data']??[]) as $g)if(isset($g['id'],$g['name']))$groupCache[(string)$g['id']]=(string)$g['name'];
+    } catch(Throwable $ignored){}
     $items=[];
     foreach($records as $s){
       if(!is_array($s))continue;
@@ -88,13 +99,42 @@ try{
       $day=(new DateTimeImmutable((string)$begin))->setTimezone(new DateTimeZone('Europe/Copenhagen'))->format('Y-m-d');
       if($day < $start || $day >= $end)continue;
       $department=$departments[(string)($s['departmentId']??'')]??'Jetsmark Idrætscenter';
-      $items[]=[
+      $groupName=$groupCache[(string)($s['employeeGroupId']??'')]??(string)($s['employeeGroupName']??'');
+      $roleName=(string)($s['positionName']??$s['shiftTypeName']??'Vagt');
+      $classification=mb_strtolower($groupName.' '.$roleName,'UTF-8');
+      if(preg_match('/caf[eé]/u',$classification))$category='Café';
+      elseif(preg_match('/livredder|livredning/u',$classification))$category='Livredder';
+      elseif(preg_match('/halassistent|halmedarbejder|haldrift/u',$classification))$category='Halassistent';
+      elseif(preg_match('/kontor|administration|bogholder/u',$classification))$category='Kontor';
+      else $category='Øvrige';
+      $over18=null;
+      if($category==='Café'){
+         if(preg_match('/under\\s*18|u18/u',$classification))$over18=false;
+         elseif(preg_match('/\\+18|over\\s*18|18\\+/u',$classification))$over18=true;
+      }
+      $name='';
+      if($state==='filled' && $assigned){
+        $key=(string)$employeeId;
+        if(!array_key_exists($key,$employeeCache)){
+          try {
+            $r=requestJson('https://openapi.planday.com/hr/v1.0/employees/'.rawurlencode($key),$headers);
+            $e=$r['data']??$r;
+            $employeeCache[$key]=trim((string)($e['name']??trim((string)($e['firstName']??'').' '.(string)($e['lastName']??''))));
+          } catch(Throwable $ignored){$employeeCache[$key]='';}
+        }
+        $name=$employeeCache[$key];
+      }
+      $entry=[
         'start'=>date(DATE_ATOM,strtotime((string)$begin)),
         'end'=>date(DATE_ATOM,strtotime((string)$finish)),
         'department'=>$department,
-        'role'=>substr((string)($s['positionName']??$s['shiftTypeName']??'Vagt'),0,90),
+        'role'=>substr($roleName,0,90),
+        'category'=>$category,
+        'employeeName'=>substr($name,0,120),
         'status'=>$state
       ];
+      if($over18!==null)$entry['over18']=$over18;
+      $items[]=$entry;
     }
     usort($items,fn($a,$b)=>strcmp($a['start'],$b['start']));
     output(200,['updatedAt'=>date(DATE_ATOM),'shifts'=>$items]);
