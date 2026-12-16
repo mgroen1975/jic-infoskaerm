@@ -55,3 +55,8 @@ footer{padding-top:9px}
 .openchip{background:#842b38;border-color:#c9636f;color:#fff}
 .legend.filled{background:#8fc4a5}
 .legend.available{background:#e95965}
+
+/* Planday-approved leave is blue; simultaneous scheduled shifts are highlighted */
+.item.vacation.conflict{border-left-color:#f1ba6d;box-shadow:inset 0 0 0 1px #8e6d44}
+.absence-conflict{margin-top:5px;color:#ffe0ad;font-size:10px;font-weight:650;line-height:1.25}
+.punch{margin-top:5px;padding-top:4px;border-top:1px solid rgba(255,255,255,.16);font-size:10px;font-weight:700;color:#e3f7ea}
