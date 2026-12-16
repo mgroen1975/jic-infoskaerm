@@ -60,18 +60,23 @@ const extractTime=value=>{
  return m?m[1].padStart(2,"0")+":"+m[2]+"–"+m[3].padStart(2,"0")+":"+m[4]:"";
 };
 function readConventus(){
- const host=$("conventus-feed");
- if(!host)return {ready:false,reason:"Feedet mangler"};
+ const frame=$("conventus-frame");
+ if(!frame)return {ready:false,reason:"Conventus-rammen mangler"};
+ let doc;
+ try{doc=frame.contentDocument||frame.contentWindow?.document;}catch(e){return {ready:false,reason:"Kan ikke læse Conventus-rammen"}}
+ if(!doc)return {ready:false,reason:"Conventus-rammen indlæses"};
+ const host=doc.getElementById("feed")||doc;
  const tables=[...host.querySelectorAll("table")];
- if(!tables.length)return {ready:false,reason:"Conventus har ikke indlæst en tabel i browseren"};
+ if(!tables.length)return {ready:false,reason:"Conventus-rammen har endnu ingen tabeller",domNodes:host.querySelectorAll("*").length,iframeState:doc.readyState};
  const bookings=new Map(), first=dayKeyCopenhagen(),end=new Date(first+"T12:00:00Z");
  end.setUTCDate(end.getUTCDate()+30);
  const last=end.toISOString().slice(0,10);
  for(const table of tables){
    // Date may be on a previous heading or in the first table row.
    let date=bookingDate(table.closest("section")?.querySelector("h1,h2,h3,h4")?.textContent)||"";
-   const previous=table.previousElementSibling;
-   if(!date&&previous)date=bookingDate(previous.textContent);
+   let preceding=table.previousElementSibling;
+   for(let j=0;preceding&&j<5&&!date;j++,preceding=preceding.previousElementSibling)date=bookingDate(preceding.textContent);
+   if(!date){let p=table.parentElement;for(let j=0;p&&j<3&&!date;j++,p=p.parentElement){let s=p.previousElementSibling;if(s)date=bookingDate(s.textContent)}}
    let headings={};
    for(const row of table.querySelectorAll("tr")){
      const cells=[...row.children].filter(x=>x.matches("td,th"));
@@ -97,7 +102,7 @@ function readConventus(){
      bookings.set(key,{date,time,title:title.slice(0,110),resource:resource.slice(0,80)});
    }
  }
- return {ready:true,tables:tables.length,bookings:[...bookings.values()].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))};
+ return {ready:true,tables:tables.length,rows:tables.reduce((n,t)=>n+t.querySelectorAll("tr").length,0),bookings:[...bookings.values()].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))};
 }
 function dayKeyCopenhagen(){
  return new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"2-digit",day:"2-digit",timeZone:TZ}).format(new Date());
@@ -123,7 +128,7 @@ function auditConventus(data){
      if(!covered)findings.push({date:b.date,time:b.time,title:b.title,role,state:"review",reason:"Ingen enkelt "+role+"-vagt dækker hele bookingperioden. Kontrollér behov og eventuelle vagtbytter."});
    }
  }
- return {bookings:read.bookings.length,findings,tables:read.tables};
+ return {bookings:read.bookings.length,findings,tables:read.tables,rows:read.rows};
 }
 function renderBrowserAudit(data){
  const result=auditConventus(data);
@@ -133,13 +138,22 @@ function renderBrowserAudit(data){
      feedInfo:{bytes:0,responseType:"browser",tableTag:true,rowTag:true,jsWrite:true,markupTags:"table"}}};
  render(combined);
  $("status").textContent="Conventus indlæst · kontrollér forslag";
- $("notice").textContent="Conventus-browserfeedet har leveret "+result.bookings+" bookinger fra "+result.tables+" tabeller. Bemandingsforslag er foreløbige og bør kontrolleres mod Planday.";
- const diagnostic=$("feedDiagnostic");if(diagnostic){diagnostic.textContent="Datakilde: Conventus tabel i browseren · "+result.tables+" tabeller · "+result.bookings+" bookingrækker · Planday: "+(data.shiftsCount||0)+" vagter."}
+ $("notice").textContent=result.bookings?"Conventus-browserfeedet har leveret "+result.bookings+" bookingrækker fra "+result.tables+" tabeller. Bemandingsforslag er foreløbige og bør kontrolleres mod Planday.":"Conventus-tabellerne er indlæst, men ingen gyldige bookinger er udlæst. Datoformatet/kolonnerne skal kontrolleres; 0 er IKKE en godkendt bemandingskontrol.";
+ const diagnostic=$("feedDiagnostic");if(diagnostic){diagnostic.textContent="Datakilde: Conventus tabel i browseren · "+result.tables+" tabeller · "+result.rows+" tabelrækker · "+result.bookings+" udlæste bookinger · Planday: "+(data.shiftsCount||0)+" vagter."}
  return true;
 }
 let lastApiData=null;
 function refreshBrowserAudit(){
- if(lastApiData)renderBrowserAudit(lastApiData);
+ if(!lastApiData)return;
+ const read=readConventus();
+ if(!read.ready){
+  let diagnostic=$("feedDiagnostic");
+  if(!diagnostic){diagnostic=document.createElement("div");diagnostic.id="feedDiagnostic";diagnostic.className="notice";$("notice").insertAdjacentElement("afterend",diagnostic)}
+  diagnostic.hidden=false;
+  diagnostic.textContent="Conventus browserkontrol: "+read.reason+" · DOM-elementer: "+(read.domNodes??"—")+" · dokumentstatus: "+(read.iframeState||"—");
+  return;
+ }
+ renderBrowserAudit(lastApiData);
 }
 
 async function load(){
@@ -151,7 +165,7 @@ async function load(){
  if(!response.ok)throw Error(String(result.detail||result.error||("HTTP "+response.status)).slice(0,200));
  if(!Array.isArray(result.suggestions))throw Error("Uventet API-format");
  lastApiData=result;
- if(!renderBrowserAudit(result))render(result);
+ if(!renderBrowserAudit(result)){render(result);refreshBrowserAudit()}
  }catch(e){$("status").textContent="Datakilde utilgængelig";$("notice").className="notice error";$("notice").textContent="Kan ikke hente bemandingskontrol: "+e.message+". Skærmen må ikke tolkes som godkendt bemanding.";}
 }
 clock();setInterval(clock,20000);load();setInterval(load,5*60*1000);
