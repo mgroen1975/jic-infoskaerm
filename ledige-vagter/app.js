@@ -44,12 +44,25 @@ function safeCategory(s){
 }
 function render(data){
  const shifts=data.shifts.filter(s=>s && ["open","filled"].includes(s.status)&&typeof s.start==="string"&&typeof s.end==="string"&&Number.isFinite(Date.parse(s.start))&&Number.isFinite(Date.parse(s.end)));
+ // Vacation / time off is entered as a placeholder shift in Planday.
+ // A same-day, same-category leave entry replaces that placeholder, never duplicates it.
+ const absences=(Array.isArray(data.absences)?data.absences:[]).filter(a=>
+   a && a.status==="approved" && ["vacation","timeoff"].includes(a.type) &&
+   String(a.employeeName||"").trim() && /^\d{4}-\d{2}-\d{2}$/.test(String(a.startDate||"").slice(0,10)) &&
+   /^\d{4}-\d{2}-\d{2}$/.test(String(a.endDate||"").slice(0,10))
+ );
+ const samePerson=(a,b)=>String(a||"").trim().replace(/\s+/g," ").toLocaleLowerCase("da-DK")===String(b||"").trim().replace(/\s+/g," ").toLocaleLowerCase("da-DK");
+ const leaveMatchesShift=(a,s)=>samePerson(a.employeeName,s.employeeName) &&
+   shiftDateKey(new Date(s.start))>=String(a.startDate).slice(0,10) &&
+   shiftDateKey(new Date(s.start))<=String(a.endDate).slice(0,10) &&
+   (safeCategory(s)===a.category || !CATEGORIES.includes(a.category));
  build();
  let open=0,filled=0;
  const columns=[...document.querySelectorAll(".day")];
  for(const s of shifts.sort((a,b)=>Date.parse(a.start)-Date.parse(b.start))){
    const day=shiftDateKey(new Date(s.start)), holder=columns.find(el=>el.dataset.day===day);
    if(!holder)continue;
+   if(s.status==="filled" && absences.some(a=>leaveMatchesShift(a,s)))continue;
    const category=safeCategory(s), isOpen=s.status==="open";
    let section=[...holder.querySelectorAll(".category-section")].find(x=>x.dataset.category===category);
    if(!section){
@@ -84,7 +97,7 @@ function render(data){
    if(isOpen)open++;else filled++;
  }
  // Approved absences are independent of planned shifts. Highlight inconsistent overlap for review.
- for(const absence of (Array.isArray(data.absences)?data.absences:[])){
+ for(const absence of absences){
    if(!absence || absence.status!=="approved" || !["vacation","timeoff"].includes(absence.type) || !absence.employeeName || !absence.startDate || !absence.endDate)continue;
    const start=String(absence.startDate).slice(0,10), end=String(absence.endDate).slice(0,10);
    if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end))continue;
@@ -103,9 +116,14 @@ function render(data){
      const box=document.createElement("div");box.className="item vacation";
      const label=document.createElement("div");label.className="person";label.textContent=String(absence.employeeName).slice(0,120);
      const type=document.createElement("div");type.className="leave-label";type.textContent=absence.type==="timeoff"?"AFSPADSERING":"FERIE";
+     // Show a time range only when the matching Planday placeholder supplies one.
+     const matchingShift=shifts.find(s=>s.status==="filled" && leaveMatchesShift(absence,s) && shiftDateKey(new Date(s.start))===key);
+     if(matchingShift){
+       const hours=document.createElement("div");hours.className="hours";
+       hours.textContent=fmtShiftTime.format(new Date(matchingShift.start))+"–"+fmtShiftTime.format(new Date(matchingShift.end));
+       box.append(hours);
+     }
      box.append(label,type);
-     const overlap=shifts.some(s=>s.status==="filled" && String(s.employeeName||"").trim()===String(absence.employeeName||"").trim() && shiftDateKey(new Date(s.start))===key);
-     if(overlap){box.classList.add("conflict");const note=document.createElement("div");note.className="absence-conflict";note.textContent="Har også planlagt vagt – kontrollér Planday";box.append(note);}
      section.querySelector(".category-entries").append(box);
    }
  }
