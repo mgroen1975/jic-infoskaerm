@@ -66,8 +66,9 @@ function readConventus(){
  try{doc=frame.contentDocument||frame.contentWindow?.document;}catch(e){return {ready:false,reason:"Kan ikke læse Conventus-rammen"}}
  if(!doc)return {ready:false,reason:"Conventus-rammen indlæses"};
  const host=doc.getElementById("feed")||doc;
- const tables=[...host.querySelectorAll("table")];
- if(!tables.length)return {ready:false,reason:"Conventus-rammen har endnu ingen tabeller",domNodes:host.querySelectorAll("*").length,iframeState:doc.readyState};
+ // Conventus may document.write its tables outside #feed in an embedded document.
+ const tables=[...doc.querySelectorAll("table")];
+ if(!tables.length)return {ready:false,reason:"Conventus-rammen har endnu ingen tabeller",domNodes:doc.querySelectorAll("*").length,iframeState:doc.readyState,iframeTextLength:(doc.body?.textContent||"").length};
  const bookings=new Map(), first=dayKeyCopenhagen(),end=new Date(first+"T12:00:00Z");
  end.setUTCDate(end.getUTCDate()+30);
  const last=end.toISOString().slice(0,10);
@@ -151,7 +152,7 @@ function refreshBrowserAudit(){
  try{read=readConventus()}
  catch(e){diagnostic.textContent="Conventus-aflæsning stoppede: "+String(e.message||e);return}
  if(!read.ready){
-  diagnostic.textContent="Conventus browserkontrol: "+read.reason+" · DOM-elementer: "+(read.domNodes??"—")+" · dokumentstatus: "+(read.iframeState||"—");
+  diagnostic.textContent="Conventus browserkontrol: "+read.reason+" · DOM-elementer: "+(read.domNodes??"—")+" · dokumentstatus: "+(read.iframeState||"—")+" · teksttegn: "+(read.iframeTextLength??"—");
   return;
  }
  if(!lastApiData){diagnostic.textContent="Conventus-browser: "+read.tables+" tabeller indlæst; afventer Planday API-data.";return}
