@@ -1,6 +1,6 @@
 <?php
 /**
- * JIC Planday open shifts feed.
+ * JIC Planday seven-day schedule feed (assigned + unassigned shifts).
  * DEPLOY ONLY on a PHP-capable private server (e.g. Simply.com), not GitHub Pages.
  * Credentials are read from server environment, NEVER from this repository.
  * Read README.md before enabling: confirm actual shift status field with live API.
@@ -46,7 +46,7 @@ try{
     if(empty($auth['access_token']))throw new RuntimeException('No access token');
     $headers=['X-ClientId: '.$id,'Authorization: Bearer '.$auth['access_token'],'Accept: application/json'];
     $start=(new DateTimeImmutable('today',new DateTimeZone('Europe/Copenhagen')))->format('Y-m-d');
-    $end=(new DateTimeImmutable('today',new DateTimeZone('Europe/Copenhagen')))->modify('+42 days')->format('Y-m-d');
+    $end=(new DateTimeImmutable('today',new DateTimeZone('Europe/Copenhagen')))->modify('+7 days')->format('Y-m-d');
     $records=[];
     // Schedule v1 shifts. Validate the response shape/status with a controlled live test.
     for($offset=0;$offset<1500;$offset+=100){
@@ -69,20 +69,31 @@ try{
     $items=[];
     foreach($records as $s){
       if(!is_array($s))continue;
-      $status=strtolower(preg_replace('/[^a-z]/i','',(string)($s['status']??$s['shiftStatus']??'')));
-      // Fail closed on all unknown statuses. Never show assigned employee data.
-      if(!in_array($status,['open','openshift','available'],true))continue;
-      if(!empty($s['employeeId']) || !empty($s['employee']))continue;
+      $rawStatus=strtolower(preg_replace('/[^a-z]/i','',(string)($s['status']??$s['shiftStatus']??'')));
+      // Ignore cancelled / deleted / unrecognized shifts.
+      if(in_array($rawStatus,['cancelled','canceled','deleted','draft','rejected'],true))continue;
+      $employeeId=$s['employeeId']??($s['employee']['id']??null);
+      $assigned= $employeeId!==null && $employeeId!=='' && $employeeId!==0 && $employeeId!=='0';
+      $isOpen=in_array($rawStatus,['open','openshift','available'],true);
+      $isFilled=in_array($rawStatus,['assigned','approved','confirmed','filled','published','accepted'],true);
+      // Conservative mapping: never infer a vacant shift from missing employeeId alone.
+      // Adjust after validating real status values in the tenant's API response.
+      if($assigned && !$isOpen)$state='filled';
+      elseif(!$assigned && $isOpen)$state='open';
+      elseif(!$assigned && $isFilled)continue;
+      else continue;
       $begin=$s['startDateTime']??$s['start']??null;
       $finish=$s['endDateTime']??$s['end']??null;
       if(!$begin || !$finish || !strtotime((string)$begin) || !strtotime((string)$finish))continue;
-      if(strtotime((string)$finish)<=time())continue;
+      $day=(new DateTimeImmutable((string)$begin))->setTimezone(new DateTimeZone('Europe/Copenhagen'))->format('Y-m-d');
+      if($day < $start || $day >= $end)continue;
       $department=$departments[(string)($s['departmentId']??'')]??'Jetsmark Idrætscenter';
       $items[]=[
         'start'=>date(DATE_ATOM,strtotime((string)$begin)),
         'end'=>date(DATE_ATOM,strtotime((string)$finish)),
         'department'=>$department,
-        'role'=>substr((string)($s['positionName']??$s['shiftTypeName']??'Ledig vagt'),0,90)
+        'role'=>substr((string)($s['positionName']??$s['shiftTypeName']??'Vagt'),0,90),
+        'status'=>$state
       ];
     }
     usort($items,fn($a,$b)=>strcmp($a['start'],$b['start']));
