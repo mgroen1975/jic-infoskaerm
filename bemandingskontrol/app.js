@@ -16,9 +16,11 @@ function render(data){
  const feed=c.feedInfo||null;
  let diagnostic=$("feedDiagnostic");
  if(!diagnostic){diagnostic=document.createElement("div");diagnostic.id="feedDiagnostic";diagnostic.className="notice";$("notice").insertAdjacentElement("afterend",diagnostic);}
- if(!verified && feed){
+ if(!verified){
    diagnostic.hidden=false;
-   diagnostic.textContent="Conventus kildekontrol: "+feed.bytes+" bytes · "+feed.responseType+" · tabel="+(feed.tableTag?"ja":"nej")+" · rækker="+(feed.rowTag?"ja":"nej")+" · indkodet HTML="+(feed.escapedTable?"ja":"nej")+".";
+   diagnostic.textContent=feed
+     ? "Conventus teknisk diagnose: "+feed.bytes+" bytes · "+feed.responseType+" · tabel="+(feed.tableTag?"ja":"nej")+" · rækker="+(feed.rowTag?"ja":"nej")+" · script-write="+(feed.jsWrite?"ja":"nej")+" · HTML-element="+(feed.markupTags||"ukendt")+" · svarstart: "+String(feed.prefix||"(tomt)").slice(0,240)
+     : "Conventus teknisk diagnose: serveren returnerede ingen kildeoplysninger.";
  }else diagnostic.hidden=true;
  $("updated").textContent="Opdateret "+clockFmt.format(new Date(data.updatedAt||Date.now()));
  const root=$("items");root.replaceChildren();
