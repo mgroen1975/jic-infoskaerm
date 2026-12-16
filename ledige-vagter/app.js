@@ -5,7 +5,12 @@ const $=id=>document.getElementById(id);
 const fmtDate=new Intl.DateTimeFormat("da-DK",{weekday:"long",day:"numeric",month:"long",timeZone:TZ});
 const fmtDay=new Intl.DateTimeFormat("da-DK",{weekday:"long",timeZone:TZ});
 const fmtShort=new Intl.DateTimeFormat("da-DK",{day:"numeric",month:"short",timeZone:TZ});
+// The existing PHP feed serializes Planday local clock times as +00:00.
+ // Do not add Copenhagen's UTC offset a second time when rendering shift times.
+ // The live clock still uses Europe/Copenhagen. Revisit when the backend emits offset-correct ISO values.
+const fmtShiftTime=new Intl.DateTimeFormat("da-DK",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"UTC"});
 const fmtTime=new Intl.DateTimeFormat("da-DK",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:TZ});
+const shiftDateKey=date=>new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"2-digit",day:"2-digit",timeZone:"UTC"}).format(date);
 const isoDay=new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"2-digit",day:"2-digit",timeZone:TZ});
 const getDay=date=>isoDay.format(date);
 const days=()=>{const today=getDay(new Date());return Array.from({length:7},(_,i)=>{const [y,m,d]=today.split("-").map(Number);return new Date(Date.UTC(y,m-1,d+i,12))})};
@@ -43,7 +48,7 @@ function render(data){
  let open=0,filled=0;
  const columns=[...document.querySelectorAll(".day")];
  for(const s of shifts.sort((a,b)=>Date.parse(a.start)-Date.parse(b.start))){
-   const day=getDay(new Date(s.start)), holder=columns.find(el=>el.dataset.day===day);
+   const day=shiftDateKey(new Date(s.start)), holder=columns.find(el=>el.dataset.day===day);
    if(!holder)continue;
    const category=safeCategory(s), isOpen=s.status==="open";
    let section=[...holder.querySelectorAll(".category-section")].find(x=>x.dataset.category===category);
@@ -56,7 +61,7 @@ function render(data){
      holder.querySelector(".items").insertBefore(section,next||null);
    }
    const box=document.createElement("div");box.className="item "+(isOpen?"open":"filled");
-   const hours=document.createElement("div");hours.className="hours";hours.textContent=fmtTime.format(new Date(s.start))+"–"+fmtTime.format(new Date(s.end));
+   const hours=document.createElement("div");hours.className="hours";hours.textContent=fmtShiftTime.format(new Date(s.start))+"–"+fmtShiftTime.format(new Date(s.end));
    const person=document.createElement("div");person.className="person";
    const name=String(s.employeeName||"").trim();
    person.textContent=isOpen?"LEDIG VAGT":name||"Besat · navn ikke tilgængeligt";
@@ -71,6 +76,29 @@ function render(data){
    if(meta.childElementCount)box.append(meta);
    if(isOpen){const badge=document.createElement("span");badge.className="state";badge.textContent="LEDIG";box.append(badge);}section.querySelector(".category-entries").append(box);
    if(isOpen)open++;else filled++;
+ }
+ // Absences are separate from shifts. Only render approved entries provided by a future, secured absence feed.
+ for(const absence of (Array.isArray(data.absences)?data.absences:[])){
+   if(!absence || absence.status!=="approved" || absence.type!=="vacation" || !absence.employeeName || !absence.startDate || !absence.endDate)continue;
+   const start=String(absence.startDate).slice(0,10), end=String(absence.endDate).slice(0,10);
+   if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(start)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(end))continue;
+   const category=CATEGORIES.includes(absence.category)?absence.category:"Øvrige";
+   for(const day of columns){
+     const key=day.dataset.day;
+     if(key<start||key>end)continue;
+     let section=[...day.querySelectorAll(".category-section")].find(x=>x.dataset.category===category);
+     if(!section){
+       section=document.createElement("section");section.className="category-section";section.dataset.category=category;
+       const heading=document.createElement("h3");heading.className="category-heading";heading.textContent=category;
+       const entries=document.createElement("div");entries.className="category-entries";section.append(heading,entries);
+       const next=[...day.querySelectorAll(".category-section")].find(x=>CATEGORIES.indexOf(x.dataset.category)>CATEGORIES.indexOf(category));
+       day.querySelector(".items").insertBefore(section,next||null);
+     }
+     const box=document.createElement("div");box.className="item vacation";
+     const label=document.createElement("div");label.className="person";label.textContent=String(absence.employeeName).slice(0,120);
+     const type=document.createElement("div");type.className="leave-label";type.textContent="FERIE";
+     box.append(label,type);section.querySelector(".category-entries").append(box);
+   }
  }
  for(const day of columns)if(!day.querySelector(".item")){const p=document.createElement("div");p.className="no-shifts";p.textContent="Ingen vagter";day.querySelector(".items").append(p)}
  $("openCount").textContent=String(open);$("filledCount").textContent=String(filled);
