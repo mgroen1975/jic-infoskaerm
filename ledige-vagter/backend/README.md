@@ -24,3 +24,14 @@ Note: Because this repository is public-facing and GitHub Pages is static, it mu
 - This version requires `JIC_ALLOWED_IPS` to be set on the PHP host. The server will refuse all requests (403) unless the requesting device's IP matches. Do not rely on CORS or HTML `noindex` for staff privacy. Validate IP handling behind any proxy.
 - Never put personal names in a publicly readable JSON feed or static GitHub file; the screen and feed must be effectively access restricted. Consider serving both via the private PHP host instead of public GitHub Pages.
 - Before enabling, verify HR API employee/group URL format and payload, scheduling status semantics and shift pagination against the live tenant. This integration is a starter and is not production-tested.
+
+## Confirmed JIC portal data (16 December 2026)
+
+- 58 shifts across current day and six future days: `Assigned` 47, `PunchclockStarted` 4, `PendingApproval` 2, `Open` 5.
+- All 53 non-open shifts had employee IDs, and the five open shifts had blank employee IDs.
+- The API returns `data` with `paging`; both HR Employee and HR Employee Group endpoints returned HTTP 200.
+- Backend now maps all three staffed states to `filled` and `Open` to `open`.
+- On the Simply.com PHP host, deploy this PHP file to `/api/jic-planday-vagtoversigt.php`, while the private config lives at sibling `/planday-private/config.php`.
+- Add `'allowed_ips' => ['OFFICE_PUBLIC_IP']` to the returned configuration array in private config. The feed fails closed with HTTP 403 until an exact allowed IP matches. Note the public office IP may change; a dedicated authenticated internal host is preferable for long-term resilience.
+- Once the feed is tested on its **internal allowed network only**, point the static display's SOURCE constant to `https://api.jic.dk/jic-planday-vagtoversigt.php`. Do not enable this until privacy is verified.
+- Remove temporary test scripts from the web-facing `/api` directory after testing.
