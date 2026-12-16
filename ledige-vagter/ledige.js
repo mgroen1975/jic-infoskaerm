@@ -29,33 +29,47 @@ function render(data){
  ).sort((a,b)=>a.start.localeCompare(b.start));
  $("openCount").textContent=items.length;
  const root=$("vacancies");root.replaceChildren();
- if(!items.length){
-   const empty=document.createElement("div");empty.className="vacancy-empty";
-   const check=document.createElement("div");check.className="empty-check";check.textContent="✓";
-   const heading=document.createElement("h2");heading.textContent="Ingen ledige vagter";
-   const detail=document.createElement("p");detail.textContent="Alle vagter er dækket i de kommende syv dage.";
-   empty.append(check,heading,detail);root.append(empty);
- }else{
-   const grouped=new Map();
-   for(const shift of items){const day=shift.start.slice(0,10);if(!grouped.has(day))grouped.set(day,[]);grouped.get(day).push(shift)}
-   for(const [day,shifts] of grouped){
-     const column=document.createElement("article");column.className="vacancy-day";
-     const head=document.createElement("h2");head.className="vacancy-dayhead";head.textContent=fmtDay.format(dateUTC(day));
-     column.append(head);
+ const grouped=new Map(days.map(day=>[day,[]]));
+ for(const shift of items)grouped.get(shift.start.slice(0,10)).push(shift);
+ for(const [index,day] of days.entries()){
+   const column=document.createElement("article");
+   column.className="vacancy-day"+(index===0?" today":"");
+   const head=document.createElement("div");head.className="vacancy-dayhead";
+   const title=document.createElement("div");title.className="dayname";
+   title.textContent=index===0?"I dag · "+fmtDay.format(dateUTC(day)).split(" ")[0]:fmtDay.format(dateUTC(day)).split(" ")[0];
+   const date=document.createElement("div");date.className="daydate";date.textContent=fmtShort.format(dateUTC(day));
+   head.append(title,date);column.append(head);
+   const content=document.createElement("div");content.className="vacancy-items";
+   const shifts=grouped.get(day);
+   if(!shifts.length){
+     const empty=document.createElement("div");empty.className="vacancy-no-shifts";
+     empty.textContent="Ingen ledige vagter";content.append(empty);
+   } else {
+     const cats=new Map();
      for(const shift of shifts){
-       const box=document.createElement("div");box.className="vacancy-card";
-       const cat=document.createElement("div");cat.className="vacancy-category";cat.textContent=String(shift.category||shift.role||"Vagt").slice(0,60);
-       const hours=document.createElement("div");hours.className="vacancy-hours";
-       hours.textContent=fmtShift.format(new Date(shift.start))+"–"+fmtShift.format(new Date(shift.end));
-       const label=document.createElement("div");label.className="vacancy-label";label.textContent="LEDIG VAGT";
-       box.append(cat,hours,label);
-       if(shift.role && shift.category && shift.role.toLocaleLowerCase("da-DK")!==shift.category.toLocaleLowerCase("da-DK")){
-          const role=document.createElement("div");role.className="vacancy-role";role.textContent=String(shift.role).slice(0,75);box.append(role);
-       }
-       column.append(box);
+       const category=String(shift.category||shift.role||"Øvrige").trim();
+       if(!cats.has(category))cats.set(category,[]);
+       cats.get(category).push(shift);
      }
-     root.append(column);
+     for(const [category,list] of cats){
+       const section=document.createElement("section");section.className="vacancy-category-section";
+       const sectionHead=document.createElement("h3");sectionHead.className="category-heading";sectionHead.textContent=category;
+       section.append(sectionHead);
+       for(const shift of list){
+         const card=document.createElement("div");card.className="vacancy-card";
+         const hours=document.createElement("div");hours.className="vacancy-hours";
+         hours.textContent=fmtShift.format(new Date(shift.start))+"–"+fmtShift.format(new Date(shift.end));
+         const label=document.createElement("div");label.className="vacancy-label";label.textContent="LEDIG VAGT";
+         card.append(hours,label);
+         if(shift.role && shift.category && shift.role.toLocaleLowerCase("da-DK")!==shift.category.toLocaleLowerCase("da-DK")){
+           const role=document.createElement("div");role.className="vacancy-role";role.textContent=String(shift.role).slice(0,75);card.append(role);
+         }
+         section.append(card);
+       }
+       content.append(section);
+     }
    }
+   column.append(content);root.append(column);
  }
  clearNotice();$("updated").textContent="Opdateret "+fmtTime.format(new Date(data.updatedAt||Date.now()));
  status("Planday opdateret","live");
