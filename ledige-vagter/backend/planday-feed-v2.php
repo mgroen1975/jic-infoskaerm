@@ -86,13 +86,13 @@ try{
       $employeeId=$s['employeeId']??($s['employee']['id']??null);
       $assigned= $employeeId!==null && $employeeId!=='' && $employeeId!==0 && $employeeId!=='0';
       $isOpen=in_array($rawStatus,['open','openshift','available'],true);
-      $isFilled=in_array($rawStatus,['assigned','punchclockstarted','pendingapproval','approved','confirmed','filled','published','accepted'],true);
-      // Conservative mapping: never infer a vacant shift from missing employeeId alone.
-      // Adjust after validating real status values in the tenant's API response.
-      if($assigned && $isFilled)$state='filled';
+      // Keep every scheduled, assigned shift for the entire calendar day.
+      // Planday changes status as Punch Clock entries finish or are approved;
+      // those changes must NEVER make an existing employee shift disappear.
+      // Cancelled/deleted/draft/rejected shifts were excluded above.
+      if($assigned && !$isOpen)$state='filled';
       elseif(!$assigned && $isOpen)$state='open';
-      elseif(!$assigned && $isFilled)continue;
-      else continue;
+      else continue; // Do not guess an open shift from a missing employee ID.
       $begin=$s['startDateTime']??$s['start']??null;
       $finish=$s['endDateTime']??$s['end']??null;
       if(!$begin || !$finish || !strtotime((string)$begin) || !strtotime((string)$finish))continue;
