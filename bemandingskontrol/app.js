@@ -144,16 +144,18 @@ function renderBrowserAudit(data){
 }
 let lastApiData=null;
 function refreshBrowserAudit(){
- if(!lastApiData)return;
- const read=readConventus();
+ let diagnostic=$("feedDiagnostic");
+ if(!diagnostic){diagnostic=document.createElement("div");diagnostic.id="feedDiagnostic";diagnostic.className="notice";$("notice").insertAdjacentElement("afterend",diagnostic)}
+ diagnostic.hidden=false;
+ let read;
+ try{read=readConventus()}
+ catch(e){diagnostic.textContent="Conventus-aflæsning stoppede: "+String(e.message||e);return}
  if(!read.ready){
-  let diagnostic=$("feedDiagnostic");
-  if(!diagnostic){diagnostic=document.createElement("div");diagnostic.id="feedDiagnostic";diagnostic.className="notice";$("notice").insertAdjacentElement("afterend",diagnostic)}
-  diagnostic.hidden=false;
   diagnostic.textContent="Conventus browserkontrol: "+read.reason+" · DOM-elementer: "+(read.domNodes??"—")+" · dokumentstatus: "+(read.iframeState||"—");
   return;
  }
- renderBrowserAudit(lastApiData);
+ if(!lastApiData){diagnostic.textContent="Conventus-browser: "+read.tables+" tabeller indlæst; afventer Planday API-data.";return}
+ try{renderBrowserAudit(lastApiData)}catch(e){diagnostic.textContent="Conventus-sammenligning stoppede: "+String(e.message||e)}
 }
 
 async function load(){
@@ -168,6 +170,6 @@ async function load(){
  if(!renderBrowserAudit(result)){render(result);refreshBrowserAudit()}
  }catch(e){$("status").textContent="Datakilde utilgængelig";$("notice").className="notice error";$("notice").textContent="Kan ikke hente bemandingskontrol: "+e.message+". Skærmen må ikke tolkes som godkendt bemanding.";}
 }
-clock();setInterval(clock,20000);load();setInterval(load,5*60*1000);
+clock();setInterval(clock,20000);refreshBrowserAudit();load();setInterval(load,5*60*1000);
 setInterval(refreshBrowserAudit,10000);
 setTimeout(()=>{const u=new URL(location.href);u.searchParams.set("_refresh",Date.now().toString());location.replace(u.toString())},10*60*1000);
