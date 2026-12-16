@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Cache-Control" content="no-store"><title>JIC Conventus · 30-dages test</title>
+<style>body{margin:0;background:#101a2a;color:#f5f7fb;font:15px/1.5 "Segoe UI",Arial,sans-serif}.wrap{max-width:1450px;margin:auto;padding:30px}h1{font-size:clamp(28px,3vw,44px);margin:0}.subtitle{color:#b6c8dd;margin-top:8px}.stats{display:flex;flex-wrap:wrap;gap:12px;margin:25px 0}.box{background:#1b2b42;border:1px solid #455878;border-radius:10px;padding:12px 18px}.box strong{font-size:24px;padding-left:9px}.warning{padding:14px 18px;background:#573824;border-left:4px solid #ffb05f;border-radius:7px}.tablewrap{overflow:auto;background:#18263a;padding:15px;border-radius:12px;min-height:180px}.tablewrap table{width:100%;border-collapse:collapse;font-size:14px}.tablewrap td,.tablewrap th{border-bottom:1px solid #3b4e66;padding:6px 10px;text-align:left}.tablewrap th{color:#ffcfa2}.source{font-size:12px;color:#aabed2}.footer{margin-top:20px;color:#adc0d6}a{color:#b8dafa}button{background:#8c4755;color:white;border:0;padding:10px 15px;border-radius:8px;cursor:pointer}.diag{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}.hidden{display:none!important}</style>
+</head><body><main class="wrap"><h1>Conventus · 30-dages test</h1><p class="subtitle">Jetsmark Idrætscenter · Indlæser bookingoversigten med samme indlejringsmetode som foyer-skærmen.</p>
+<div class="stats"><div class="box">Rækker fundet <strong id="rows">—</strong></div><div class="box">Tabeller fundet <strong id="tables">—</strong></div><div class="box">Conventus-indlæsning <strong id="state">Venter</strong></div></div>
+<p class="warning" id="status">Indlæser Conventus. Antal rækker er ikke det samme som verificeret antal bookinger; vi skal kontrollere datoer og titler.</p>
+<div class="tablewrap" id="display"><div id="feed"><script>
+(function(){
+const src='https://www.conventus.dk/dataudv/www/booking_v2_liste.php?forening=2944&vis=30&ressourcer=5394;5395;41893;41892;41895;41896;43929;41317;43931;45478;26597;26596;40665;5396;22230;47117&kategorier=&kun_egne=false&skyggebookinger=true&gruppeAfd=&columns=skygge;dato;tid;titel;kategori;ressource;book&heads=day';
+document.write('<scr'+'ipt src="'+src+'"><'+'/script>');
+})();
+</script></div></div>
+<div class="box diag" id="diagnostic">Undersøger resultatet …</div>
+<footer class="footer">Dette er en læsebaseret test af det allerede offentlige Conventus-feed. Ingen API-nøgler er indsat, og ingen vagtplaner bliver ændret. <a href="./">Til bemandingskontrol</a></footer>
+<script>
+(function(){
+let n=0;
+const poll=setInterval(()=>{
+ n++;
+ const area=document.getElementById('feed');
+ const tables=area.querySelectorAll('table');
+ const rows=[...area.querySelectorAll('tr')];
+ const content=area.textContent||'';
+ document.getElementById('tables').textContent=String(tables.length);
+ document.getElementById('rows').textContent=String(rows.length);
+ const hasSomething=tables.length>0 || (content.trim().length>20);
+ if(hasSomething || n>=45){
+ clearInterval(poll);
+ document.getElementById('state').textContent=tables.length?'Indlæst':hasSomething?'Tekst':'Intet';
+ document.getElementById('status').textContent=tables.length?'Conventus har indlæst en tabel i browseren. Kontroller datoerne og bookingerne herunder.':'Feedet oprettede ikke en HTML-tabel. Vi skal aflæse dets indlæsningskæde eller bruge en anden eksportmetode.';
+ const dates=rows.map(tr=>tr.textContent||'').filter(x=>/\b\d{1,2}[.\/-]\d{1,2}[.\/-]20\d{2}\b/.test(x)).length;
+ const data={tableCount:tables.length,rowCount:rows.length,datedRows:dates,elementCount:area.querySelectorAll('*').length,visibleChars:content.length};
+ document.getElementById('diagnostic').textContent='Teknisk kontrol: '+JSON.stringify(data)+'. Bemærk: Datoer og antal skal sammenholdes med Conventus, før vi kalder dette komplet.';
+ }
+},500);
+})();
+</script></main></body></html>
