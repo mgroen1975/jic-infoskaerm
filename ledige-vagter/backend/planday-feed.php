@@ -42,8 +42,10 @@ function requestJson(string $url, array $headers = [], ?string $post = null): ar
     if(!is_array($data))throw new RuntimeException("Unexpected API response");
     return $data;
 }
-$id=getenv('PLANDAY_CLIENT_ID');
-$refresh=getenv('PLANDAY_REFRESH_TOKEN');
+$configFile=dirname(__DIR__).'/planday-private/config.php';
+$config=is_file($configFile)?require $configFile:null;
+$id=is_array($config)?($config['client_id']??null):null;
+$refresh=is_array($config)?($config['refresh_token']??null):null;
 if(!$id || !$refresh)output(503,['error'=>'Serveren mangler API-konfiguration']);
 try{
     $auth=requestJson('https://id.planday.com/connect/token',
@@ -55,15 +57,15 @@ try{
     $end=(new DateTimeImmutable('today',new DateTimeZone('Europe/Copenhagen')))->modify('+7 days')->format('Y-m-d');
     $records=[];
     // Schedule v1 shifts. Validate the response shape/status with a controlled live test.
-    for($offset=0;$offset<1500;$offset+=100){
-      $url='https://openapi.planday.com/schedule/v1/Shifts?'.http_build_query([
-          'from'=>$start,'to'=>$end,'limit'=>100,'offset'=>$offset
+    for($offset=0;$offset<1500;$offset+=50){
+      $url='https://openapi.planday.com/scheduling/v1.0/shifts?'.http_build_query([
+          'from'=>$start,'to'=>$end,'limit'=>50,'offset'=>$offset
       ]);
       $result=requestJson($url,$headers);
       $page=$result['data']??$result['shifts']??null;
       if(!is_array($page) || !array_is_list($page))throw new RuntimeException('Unrecognized shift payload; check API schema');
       $records=array_merge($records,$page);
-      if(count($page)<100)break;
+      if(count($page)<50)break;
     }
     $departments=[];
     try {
@@ -86,10 +88,10 @@ try{
       $employeeId=$s['employeeId']??($s['employee']['id']??null);
       $assigned= $employeeId!==null && $employeeId!=='' && $employeeId!==0 && $employeeId!=='0';
       $isOpen=in_array($rawStatus,['open','openshift','available'],true);
-      $isFilled=in_array($rawStatus,['assigned','approved','confirmed','filled','published','accepted'],true);
+      $isFilled=in_array($rawStatus,['assigned','punchclockstarted','approved','confirmed','filled','published','accepted'],true);
       // Conservative mapping: never infer a vacant shift from missing employeeId alone.
       // Adjust after validating real status values in the tenant's API response.
-      if($assigned && !$isOpen)$state='filled';
+      if($assigned && ($isFilled || !$isOpen))$state='filled';
       elseif(!$assigned && $isOpen)$state='open';
       elseif(!$assigned && $isFilled)continue;
       else continue;
