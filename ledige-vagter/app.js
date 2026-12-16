@@ -115,4 +115,10 @@ async function load(){
  render(data);
  }catch(e){status("Data kunne ikke opdateres","error");message("Der kunne ikke hentes nye data fra Planday. Tidligere viste vagter er ikke nødvendigvis aktuelle.")}
 }
-build();time();setInterval(time,20000);load();setInterval(()=>{if(getDay(new Date())!==document.querySelector(".day")?.dataset.day)build();load()},300000);
+build();time();setInterval(time,20000);load();
+const DATA_REFRESH_MS=5*60*1000;
+const FULL_PAGE_REFRESH_MS=10*60*1000;
+setInterval(()=>{if(getDay(new Date())!==document.querySelector(".day")?.dataset.day)build();load()},DATA_REFRESH_MS);
+// A genuine navigation fetches index.html and (using new assetVersion) the latest JS/CSS.
+// Preserve internal kiosk URL and avoid accumulation of history entries.
+setTimeout(()=>{const url=new URL(location.href);url.searchParams.set("_refresh",Date.now().toString());location.replace(url.toString())},FULL_PAGE_REFRESH_MS);
