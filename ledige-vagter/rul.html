@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>JIC · Vagtoversigt og ledige vagter</title>
+<style>html,body{height:100%;margin:0;overflow:hidden;background:#0e1725}iframe{display:block;width:100vw;height:100vh;border:0;background:#0e1725}</style>
+</head><body><iframe id="slide" title="JIC vagtoversigt" src="./" loading="eager"></iframe>
+<script>
+/* Kiosk slideshow: keep the complete roster on screen longer than vacancies. */
+const slides=[{url:"./",title:"JIC – Vagtoversigt",duration:60000},{url:"./ledige.html",title:"JIC – Ledige vagter",duration:25000}];
+const frame=document.getElementById("slide");
+let index=0;
+function advance(){
+ index=(index+1)%slides.length;
+ const next=slides[index];
+ const url=new URL(next.url,location.href);
+ url.searchParams.set("_slide",Date.now().toString());
+ frame.title=next.title;
+ frame.src=url.href;
+ setTimeout(advance,next.duration);
+}
+setTimeout(advance,slides[0].duration);
+</script></body></html>
