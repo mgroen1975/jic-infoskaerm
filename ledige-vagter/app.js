@@ -42,6 +42,29 @@ function safeCategory(s){
  if(/rengøring|rengoering|cleaning/i.test(text))return "Rengøring";
  return "Øvrige";
 }
+// Persist the latest successful roster between screen rotations and page reloads.
+// Only use cache on the same calendar day; never display yesterday's week as current.
+const CACHE_KEY="jic-7day-roster-v1";
+const CACHE_MAX_AGE_MS=12*60*60*1000;
+let lastGoodRoster=null,loading=false;
+function cachedRoster(){
+ try{
+  const c=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");
+  if(!c||c.day!==getDay(new Date())||!Array.isArray(c.data?.shifts)||!Number.isFinite(c.savedAt)||Date.now()-c.savedAt>CACHE_MAX_AGE_MS)return null;
+  return c.data;
+ }catch(e){return null}
+}
+function saveRoster(data){
+ lastGoodRoster=data;
+ try{localStorage.setItem(CACHE_KEY,JSON.stringify({day:getDay(new Date()),savedAt:Date.now(),data}))}catch(e){}
+}
+function staleRosterNotice(){
+ if(!lastGoodRoster)return;
+ status("Planday midlertidigt utilgængelig · seneste vagtplan","error");
+ $("notice").hidden=false;
+ $("notice").textContent="Viser senest hentede vagtplan. Nye ændringer kan mangle, mens forbindelsen til Planday genoprettes.";
+}
+
 function render(data){
  const shifts=data.shifts.filter(s=>s && ["open","filled"].includes(s.status)&&typeof s.start==="string"&&typeof s.end==="string"&&Number.isFinite(Date.parse(s.start))&&Number.isFinite(Date.parse(s.end)));
  // Vacation / time off is entered as a placeholder shift in Planday.
@@ -133,19 +156,33 @@ function render(data){
  status("Planday opdateret","live");
 }
 async function load(){
- if(!SOURCE){status("Afventer sikker dataforbindelse");return}
+ if(loading||!SOURCE)return;
+ loading=true;
  try{
- const c=new AbortController(),timeout=setTimeout(()=>c.abort(),15000);
- let response;try{response=await fetch(SOURCE,{cache:"no-store",signal:c.signal})}finally{clearTimeout(timeout)}
- if(!response.ok)throw Error("HTTP "+response.status);
- const data=await response.json();if(!Array.isArray(data.shifts))throw Error("Unexpected data");
- render(data);
- }catch(e){status("Data kunne ikke opdateres","error");message("Der kunne ikke hentes nye data fra Planday. Tidligere viste vagter er ikke nødvendigvis aktuelle.")}
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
+  let response;try{response=await fetch(SOURCE,{cache:"no-store",signal:controller.signal})}finally{clearTimeout(timeout)}
+  if(!response.ok)throw Error("HTTP "+response.status);
+  const data=await response.json();
+  if(!Array.isArray(data.shifts))throw Error("Uventede Planday-data");
+  // An unexpectedly empty response should not wipe a previously populated plan.
+  if(!data.shifts.length && lastGoodRoster?.shifts?.length)throw Error("Tomt Planday-svar");
+  render(data);
+  saveRoster(data);
+ }catch(e){
+  if(lastGoodRoster)staleRosterNotice();
+  else{status("Planday kunne ikke hentes","error");message("Vagtplanen kunne ikke indlæses. Skærmen forsøger igen automatisk.")}
+ }finally{loading=false}
 }
-build();time();setInterval(time,20000);load();
+const cache=cachedRoster();
+if(cache){lastGoodRoster=cache;render(cache);status("Viser senest gemte vagtplan · opdaterer","");}
+else{build();status("Henter vagtplan fra Planday","");}
+time();setInterval(time,20000);
+load();
 const DATA_REFRESH_MS=5*60*1000;
-const FULL_PAGE_REFRESH_MS=10*60*1000;
-setInterval(()=>{if(getDay(new Date())!==document.querySelector(".day")?.dataset.day)build();load()},DATA_REFRESH_MS);
-// A genuine navigation fetches index.html and (using new assetVersion) the latest JS/CSS.
-// Preserve internal kiosk URL and avoid accumulation of history entries.
-setTimeout(()=>{const url=new URL(location.href);url.searchParams.set("_refresh",Date.now().toString());location.replace(url.toString())},FULL_PAGE_REFRESH_MS);
+setInterval(()=>{
+ // Do not wipe the roster on a calendar-day change; render from the last good data first.
+ if(getDay(new Date())!==document.querySelector(".day")?.dataset.day && lastGoodRoster)render(lastGoodRoster);
+ load();
+},DATA_REFRESH_MS);
+// Deliberately no forced full-page reload. The external infoscreen already rotates
+// the page every 3 minutes; a timed reload could otherwise interrupt a live slide.
