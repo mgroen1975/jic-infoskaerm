@@ -72,6 +72,15 @@ try{
         if(isset($d['id'],$d['name']))$departments[(string)$d['id']]=(string)$d['name'];
       }
     } catch(Throwable $ignored){}
+    // Resolve the actual Planday shift TYPE separately from job position.
+    // Custom shift types are used for sick leave, holidays, vacation, time off, etc.
+    $shiftTypeNames=[];
+    try {
+      $r=requestJson('https://openapi.planday.com/scheduling/v1.0/shifttypes?limit=500',$headers);
+      foreach(($r['data']??$r['shiftTypes']??[]) as $t){
+        if(is_array($t)&&isset($t['id'],$t['name']))$shiftTypeNames[(string)$t['id']]=(string)$t['name'];
+      }
+    }catch(Throwable $e){error_log('[JIC Planday shift types] '.$e->getMessage());}
     $employeeCache=[];$groupCache=[];
     try {
       $r=requestJson('https://openapi.planday.com/hr/v1.0/employeegroups?limit=100',$headers);
@@ -100,7 +109,15 @@ try{
       if($day < $start || $day >= $end)continue;
       $department=$departments[(string)($s['departmentId']??'')]??'Jetsmark Idrætscenter';
       $groupName=$groupCache[(string)($s['employeeGroupId']??'')]??(string)($s['employeeGroupName']??'');
-      $roleName=(string)($s['positionName']??$s['shiftTypeName']??$groupName??'Vagt');
+      $roleName=(string)($s['positionName']??$groupName??'Vagt');
+      $shiftTypeId=(string)($s['shiftTypeId']??($s['shiftType']['id']??''));
+      $shiftTypeName=trim((string)($shiftTypeNames[$shiftTypeId]??($s['shiftTypeName']??($s['shiftType']['name']??''))));
+      $typeText=mb_strtolower($shiftTypeName,'UTF-8');
+      $leaveType='';
+      if(preg_match('/syg|sick|illness|sygemeld/u',$typeText))$leaveType='sickness';
+      elseif(preg_match('/afspads|fleks|flex|time.?off|toil/u',$typeText))$leaveType='timeoff';
+      elseif(preg_match('/ferie|vacation|annual.?leave/u',$typeText))$leaveType='vacation';
+      elseif(preg_match('/helligdag|helligdags|fridag|fri\s*(?:på|i|ved)?\s*hellig|public.?holiday|bank.?holiday|day.?off|^fri$/u',$typeText))$leaveType='holiday';
       $classification=mb_strtolower($groupName.' '.$roleName,'UTF-8');
       if(preg_match('/caf[eé]/u',$classification))$category='Café';
       elseif(preg_match('/livredder|livredning/u',$classification))$category='Livredder';
@@ -135,6 +152,7 @@ try{
         'employeeName'=>substr($name,0,120),
         'status'=>$state
       ];
+      if($leaveType!=='')$entry['leaveType']=$leaveType;
       if($over18!==null)$entry['over18']=$over18;
       $items[]=$entry;
       if(isset($s['id']))$itemsByShiftId[(string)$s['id']]=count($items)-1;
