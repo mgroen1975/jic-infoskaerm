@@ -67,3 +67,11 @@ footer{padding-top:9px}
 .item.vacation .person{color:#fff7ee}
 .item.vacation .hours{color:#fff7ee}
 .item.vacation .leave-label{background:#703b17;border:1px solid #cf8b4e;color:#ffe9ce}
+
+/* Unified leave section: ferie, afspadsering, helligdagsfri and generic absence. */
+.category-section[data-category="Fravær / Fri"] .category-heading{color:#ffcb90}
+.item.vacation.leave-vacation,.item.vacation.leave-timeoff{background:#a65a25;border-left:4px solid #ffc27a}
+.item.vacation.leave-holiday{background:#845a2f;border-left:4px solid #f1cf8e}
+.item.vacation.leave-sickness{background:#665467;border-left:4px solid #d5bad8}
+.item.vacation.leave-sickness .leave-label{background:#514052;border-color:#a98cab;color:#f8e9fa}
+.item.vacation.leave-holiday .leave-label{background:#63431f;border-color:#bb975d;color:#fff0d3}
