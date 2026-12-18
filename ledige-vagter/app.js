@@ -29,7 +29,7 @@ function build(){
  const range=days();$("period").textContent=fmtShort.format(range[0])+" – "+fmtShort.format(range[6])+" · 7 dage frem";
 }
 function message(text){$("notice").hidden=false;$("notice").textContent=text}
-const CATEGORIES=["Café","Halassistent","Kontor","Livredder","Rengøring","Øvrige","Ferie / Afspadsering"];
+const CATEGORIES=["Café","Halassistent","Kontor","Livredder","Rengøring","Øvrige","Fravær / Fri"];
 function safeCategory(s){
  const exact=String(s.category||"").trim();
  if(/rengøring|rengoering|cleaning/i.test(String(s.role||"")+" "+String(s.group||"")))return "Rengøring";
@@ -75,6 +75,32 @@ function render(data){
    /^\d{4}-\d{2}-\d{2}$/.test(String(a.endDate||"").slice(0,10))
  );
  const samePerson=(a,b)=>String(a||"").trim().replace(/\s+/g," ").toLocaleLowerCase("da-DK")===String(b||"").trim().replace(/\s+/g," ").toLocaleLowerCase("da-DK");
+ const leaveLabels={vacation:"FERIE",timeoff:"AFSPADSERING",holiday:"HELLIGDAGSFRI",sickness:"FRAVÆR"};
+ const leavePriority={vacation:2,timeoff:2,holiday:3,sickness:4};
+ const leaveKey=(day,name)=>day+"|"+String(name||"").trim().replace(/\s+/g," ").toLocaleLowerCase("da-DK");
+ const leaveMap=new Map();
+ // Shift types are authoritative when an employee's scheduled shift itself marks a day off.
+ for(const s of shifts){
+   if(s.status!=="filled"||!leaveLabels[s.leaveType]||!s.employeeName)continue;
+   const day=shiftDateKey(new Date(s.start)),key=leaveKey(day,s.employeeName);
+   const item={day,name:s.employeeName,type:s.leaveType,start:s.start,end:s.end};
+   const existing=leaveMap.get(key);
+   if(!existing||leavePriority[item.type]>leavePriority[existing.type])leaveMap.set(key,item);
+ }
+ // Also include approved vacation/flex records that are not registered using a shift type.
+ for(const a of absences){
+   const start=String(a.startDate).slice(0,10),end=String(a.endDate).slice(0,10);
+   for(const columnDay of days()){
+     const day=getDay(columnDay);
+     if(day<start||day>end)continue;
+     const key=leaveKey(day,a.employeeName),existing=leaveMap.get(key);
+     if(existing)continue;
+     const matching=shifts.find(s=>s.status==="filled"&&
+       String(s.employeeName||"").trim().toLocaleLowerCase("da-DK")===String(a.employeeName||"").trim().toLocaleLowerCase("da-DK")&&
+       shiftDateKey(new Date(s.start))===day);
+     leaveMap.set(key,{day,name:a.employeeName,type:a.type,start:matching?.start||"",end:matching?.end||""});
+   }
+ }
  const leaveMatchesShift=(a,s)=>samePerson(a.employeeName,s.employeeName) &&
    shiftDateKey(new Date(s.start))>=String(a.startDate).slice(0,10) &&
    shiftDateKey(new Date(s.start))<=String(a.endDate).slice(0,10) &&
@@ -85,7 +111,7 @@ function render(data){
  for(const s of shifts.sort((a,b)=>Date.parse(a.start)-Date.parse(b.start))){
    const day=shiftDateKey(new Date(s.start)), holder=columns.find(el=>el.dataset.day===day);
    if(!holder)continue;
-   if(s.status==="filled" && absences.some(a=>leaveMatchesShift(a,s)))continue;
+   if(s.status==="filled" && leaveMap.has(leaveKey(day,s.employeeName)))continue;
    const category=safeCategory(s), isOpen=s.status==="open";
    let section=[...holder.querySelectorAll(".category-section")].find(x=>x.dataset.category===category);
    if(!section){
@@ -119,36 +145,28 @@ function render(data){
    if(isOpen){const badge=document.createElement("span");badge.className="state";badge.textContent="LEDIG";box.append(badge);}section.querySelector(".category-entries").append(box);
    if(isOpen)open++;else filled++;
  }
- // Approved absences are independent of planned shifts. Highlight inconsistent overlap for review.
- for(const absence of absences){
-   if(!absence || absence.status!=="approved" || !["vacation","timeoff"].includes(absence.type) || !absence.employeeName || !absence.startDate || !absence.endDate)continue;
-   const start=String(absence.startDate).slice(0,10), end=String(absence.endDate).slice(0,10);
-   if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end))continue;
-   const category="Ferie / Afspadsering";
-   for(const day of columns){
-     const key=day.dataset.day;
-     if(key<start||key>end)continue;
-     let section=[...day.querySelectorAll(".category-section")].find(x=>x.dataset.category===category);
-     if(!section){
-       section=document.createElement("section");section.className="category-section";section.dataset.category=category;
-       const heading=document.createElement("h3");heading.className="category-heading";heading.textContent=category;
-       const entries=document.createElement("div");entries.className="category-entries";section.append(heading,entries);
-       const next=[...day.querySelectorAll(".category-section")].find(x=>CATEGORIES.indexOf(x.dataset.category)>CATEGORIES.indexOf(category));
-       day.querySelector(".items").insertBefore(section,next||null);
-     }
-     const box=document.createElement("div");box.className="item vacation";
-     const label=document.createElement("div");label.className="person";label.textContent=String(absence.employeeName).slice(0,120);
-     const type=document.createElement("div");type.className="leave-label";type.textContent=absence.type==="timeoff"?"AFSPADSERING":"FERIE";
-     // Show a time range only when the matching Planday placeholder supplies one.
-     const matchingShift=shifts.find(s=>s.status==="filled" && leaveMatchesShift(absence,s) && shiftDateKey(new Date(s.start))===key);
-     if(matchingShift){
-       const hours=document.createElement("div");hours.className="hours";
-       hours.textContent=fmtShiftTime.format(new Date(matchingShift.start))+"–"+fmtShiftTime.format(new Date(matchingShift.end));
-       box.append(hours);
-     }
-     box.append(label,type);
-     section.querySelector(".category-entries").append(box);
+ // Group all time off below working shifts, once per person and day.
+ for(const leave of leaveMap.values()){
+   const day=columns.find(x=>x.dataset.day===leave.day);
+   if(!day)continue;
+   const category="Fravær / Fri";
+   let section=[...day.querySelectorAll(".category-section")].find(x=>x.dataset.category===category);
+   if(!section){
+     section=document.createElement("section");section.className="category-section";section.dataset.category=category;
+     const heading=document.createElement("h3");heading.className="category-heading";heading.textContent=category;
+     const entries=document.createElement("div");entries.className="category-entries";section.append(heading,entries);
+     day.querySelector(".items").append(section);
    }
+   const box=document.createElement("div");box.className="item vacation leave-"+leave.type;
+   if(leave.start&&leave.end){
+     const hours=document.createElement("div");hours.className="hours";
+     hours.textContent=fmtShiftTime.format(new Date(leave.start))+"–"+fmtShiftTime.format(new Date(leave.end));
+     box.append(hours);
+   }
+   const name=document.createElement("div");name.className="person";name.textContent=leave.name;
+   const tag=document.createElement("div");tag.className="leave-label";tag.textContent=leaveLabels[leave.type]||"FRI";
+   box.append(name,tag);
+   section.querySelector(".category-entries").append(box);
  }
  for(const day of columns)if(!day.querySelector(".item")){const p=document.createElement("div");p.className="no-shifts";p.textContent="Ingen vagter";day.querySelector(".items").append(p)}
  $("openCount").textContent=String(open);$("filledCount").textContent=String(filled);
